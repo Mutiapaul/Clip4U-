@@ -2,7 +2,7 @@
 
 The active Clip4U concept is **The Girl Who Stole the Storm**. Keep its original twelve-scene storyline, order, character relationships and dialogue. The new production direction is a 2D cartoon with original, consistent character rigs, spoken voices, timed mouth shapes, expressive reactions, and animated storm effects.
 
-A short [Scene 2 talking-cartoon proof](https://clip4u-studio-production.up.railway.app/static/storm-scene2-cartoon.mp4) shows Ilya and Oris speaking their planned lines with Ren reacting in the Hall of Bells. This is a proof of visual direction; the full 150-second episode and other eleven scenes have not yet been rendered. The pilot plan in the dashboard reflects the cartoon style and keeps the original scene script.
+Watch the [150-second voiced cartoon review cut](https://clip4u-studio-production.up.railway.app/static/storm-part1-cartoon.mp4). It covers all twelve original story beats and planned dialogue, with simple character rigs, timed mouths, illustrated action inserts and synthesized original sound. This is an early animatic, not a polished finished animation. The scene script in the dashboard remains unchanged.
 
 The prior silent text-card preview is retired from the main dashboard. Legacy creator drafts and tools remain in source for existing jobs, but are not the current pilot. No paid video-generation key is configured. The live studio still requires its admin token for job management, and nothing is automatically published to social platforms.
 
