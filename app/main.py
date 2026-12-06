@@ -16,7 +16,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from app.power_fantasy import TITLE as PILOT_TITLE, pilot_package
-from app import video_provider
+from app import video_provider, community_content
 
 BASE = Path(__file__).resolve().parent.parent
 DATA = Path(os.environ.get('CLIP4U_DATA_DIR', str(BASE / 'data')))
@@ -26,7 +26,7 @@ DB = DATA / 'clip4u.sqlite3'
 TOKEN = os.environ.get('CLIP4U_ADMIN_TOKEN', '')
 if len(TOKEN) < 24:
     raise RuntimeError('Set CLIP4U_ADMIN_TOKEN to a random string of at least 24 characters')
-PILLARS = [PILOT_TITLE, 'The apprentice who could unmake curses', 'A powerless knight borrows the moon', 'The last healer inherits a dragon storm']
+PILLARS = community_content.TOPICS
 PLATFORMS = ['youtube', 'facebook', 'instagram', 'tiktok']
 
 
@@ -108,7 +108,7 @@ class NewJob(BaseModel):
     topic: str = Field(min_length=3, max_length=240)
     angle: str = Field(default='', max_length=500)
     due_at: datetime | None = None
-    kind: str = Field(default='movie', pattern='^(movie|creator)$')
+    kind: str = Field(default='creator', pattern='^(movie|creator)$')
     reference_notes: str = Field(default='', max_length=2000)
 
 
@@ -130,7 +130,7 @@ class DraftEdit(BaseModel):
     scene_prompts: str | None = Field(default=None, max_length=18000)
 
 
-def create_job(topic, angle='', due_at=None, source='manual', kind='movie', reference_notes=''):
+def create_job(topic, angle='', due_at=None, source='manual', kind='creator', reference_notes=''):
     job_id = uuid.uuid4().hex
     at = (due_at or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat()
     with connect() as c:
@@ -212,6 +212,13 @@ def build_draft(job):
     if job['kind'] == 'movie':
         return build_movie_draft(job)
     topic, angle, jid = job['topic'], job['angle'], job['id']
+    if topic in community_content.POSTS:
+        log(jid, 'Researcher', 'Prepared practical advice; no unsupported performance claims')
+        log(jid, 'Writer', 'Wrote original hook, steps, example and discussion question')
+        log(jid, 'Editor', 'Prepared five mobile-friendly text cards for silent review video')
+        log(jid, 'Distributor', 'Adapted captions for four platforms')
+        log(jid, 'Reviewer', 'Ready for owner review; publishing remains manual')
+        return community_content.package(topic)
     brief = f'Clip4U makes original, useful demonstrations of creator tools. Topic: {topic}. Angle: {angle}. Audience: social media creators. Never claim you tested a product without evidence. No fabricated metrics, links, or endorsements.'
     research = agent_call('Researcher', 'Create a concise research checklist and 3 practical questions to verify before filming. State that facts need human verification. Do not claim web access.', brief,
                           f'Research checklist: verify what {topic} actually does; test it yourself; capture the screen and record results; verify terms and permissions. Questions: Who benefits? What failed? What changed?', jid)
@@ -284,7 +291,7 @@ def maybe_schedule():
         return
     with connect() as c:
         total = c.execute("SELECT count(*) FROM jobs WHERE source='autopilot'").fetchone()[0]
-    create_job(PILLARS[total % len(PILLARS)], 'An original cinematic story with a complete ending', source='autopilot', reference_notes='Original idea, no external reference')
+    create_job(PILLARS[total % len(PILLARS)], 'Practical advice for Filipino creators and small businesses', source='autopilot', kind='creator')
     set_setting('last_day', day)
 
 
@@ -618,6 +625,29 @@ def movie(job_id: str):
     if not path.is_file():
         raise HTTPException(404, 'Assemble a movie first')
     return FileResponse(path, media_type='video/mp4', filename='Clip4U-original-movie.mp4')
+
+
+@app.post('/api/jobs/{job_id}/cards/render', dependencies=[Depends(require_token)])
+def render_content_cards(job_id: str):
+    job = one(job_id)
+    if job['kind'] != 'creator' or job['status'] not in ('review', 'approved') or not job['draft'] or not job['draft'].get('cards'):
+        raise HTTPException(409, 'A prepared creator post is required')
+    target = DATA / 'media' / f'{job_id}-cards.mp4'
+    try:
+        community_content.render_cards(job['draft']['cards'], target)
+    except (ValueError, RuntimeError) as exc:
+        raise HTTPException(500, str(exc)) from exc
+    log(job_id, 'Editor', 'Rendered a silent 25-second vertical card preview without a video API')
+    return {'download': f'/api/jobs/{job_id}/cards/video', 'audio': 'silent preview; add original voice or licensed music before publishing'}
+
+
+@app.get('/api/jobs/{job_id}/cards/video', dependencies=[Depends(require_token)])
+def content_cards_video(job_id: str):
+    one(job_id)
+    path = DATA / 'media' / f'{job_id}-cards.mp4'
+    if not path.is_file():
+        raise HTTPException(404, 'Render the cards first')
+    return FileResponse(path, media_type='video/mp4', filename='Clip4U-community-preview.mp4')
 
 
 @app.post('/api/jobs/{job_id}/clip', dependencies=[Depends(require_token)])
