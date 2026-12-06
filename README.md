@@ -1,10 +1,10 @@
-# Clip4U Community Content Studio
+# Clip4U — Original Talking Cartoon Pilot
 
-Clip4U now starts with original practical posts for Filipino creators and small businesses. Four ready topics include a hook, three actionable steps, an example, a specific audience question, and captions for YouTube, Facebook, Instagram and TikTok. The dashboard renders a 25-second silent vertical text-card preview with FFmpeg on its existing CPU host. This preview does not call a paid video API. Add your own demonstration, voice or licensed audio and review it before publishing.
+The active Clip4U concept is **The Girl Who Stole the Storm**. Keep its original twelve-scene storyline, order, character relationships and dialogue. The new production direction is a 2D cartoon with original, consistent character rigs, spoken voices, timed mouth shapes, expressive reactions, and animated storm effects.
 
-Open the [live studio](https://clip4u-studio-production.up.railway.app/) and connect with the existing admin token. Click **Make first post**, wait for **review**, then **Render preview**, **Watch**, and **Download MP4**. Daily community ideas can be enabled from the schedule panel. The first four topics rotate; they are curated drafts, not evidence of tested tools or automatic trend research.
+A short [Scene 2 talking-cartoon proof](https://clip4u-studio-production.up.railway.app/static/storm-scene2-cartoon.mp4) shows Ilya and Oris speaking their planned lines with Ren reacting in the Hall of Bells. This is a proof of visual direction; the full 150-second episode and other eleven scenes have not yet been rendered. The pilot plan in the dashboard reflects the cartoon style and keeps the original scene script.
 
-Existing movie projects remain in storage, but they are no longer the primary dashboard flow. The legacy movie generation endpoint remains disabled unless a paid provider key and explicit budget are configured. Publishing to social platforms is manual.
+The prior silent text-card preview is retired from the main dashboard. Legacy creator drafts and tools remain in source for existing jobs, but are not the current pilot. No paid video-generation key is configured. The live studio still requires its admin token for job management, and nothing is automatically published to social platforms.
 
 ## Quick start with Docker
 
