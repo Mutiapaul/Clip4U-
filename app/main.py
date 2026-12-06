@@ -156,20 +156,28 @@ def analyze_reference(job):
     if not filename:
         return notes or 'No reference clip provided. Develop an original concept.'
     path = DATA / 'media' / filename
+    probe = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration',
+                            '-of', 'default=noprint_wrappers=1:nokey=1', str(path)],
+                           capture_output=True, text=True, timeout=20)
+    try:
+        duration = float(probe.stdout.strip())
+    except ValueError:
+        duration = 0
+    offsets = [duration * (i + 0.5) / 12 for i in range(12)] if duration > 0 else [0, 2, 5]
     frames = []
-    for offset in ('0', '2', '5'):
-        run = subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-ss', offset,
+    for offset in offsets:
+        run = subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-ss', f'{offset:.2f}',
                               '-i', str(path), '-frames:v', '1', '-vf',
-                              'scale=480:-2', '-f', 'image2pipe', '-vcodec', 'mjpeg', '-'],
+                              'scale=360:-2', '-f', 'image2pipe', '-vcodec', 'mjpeg', '-'],
                              capture_output=True, timeout=20)
         if run.returncode == 0 and run.stdout:
             frames.append(run.stdout)
     if not frames:
         return 'Reference clip was uploaded, but frames could not be extracted. ' + notes
     if not os.environ.get('OPENAI_API_KEY'):
-        return f'Reference clip uploaded ({len(frames)} sample frames extracted). Visual analysis needs OPENAI_API_KEY. Owner notes: {notes or "[Describe its pacing, camera style and mood.]"}'
+        return f'Reference clip uploaded ({len(frames)} frames sampled across {duration:.1f} seconds). Visual analysis needs OPENAI_API_KEY. Owner notes: {notes or "[Describe its pacing, camera style and mood.]"}'
     content = [{'type': 'input_text', 'text':
-                'Analyze only transferable filmmaking techniques in these reference frames: pacing, composition, lighting, color, transitions and mood. Do not copy characters, dialogue, recognizable sets, story or distinctive shots. Owner notes: ' + notes}]
+                'These frames are sampled from the beginning through the end of a reference video. Analyze only transferable filmmaking techniques: scene rhythm, composition, lighting, color, transitions and mood. Still frames cannot reveal precise cut timing or audio. Do not copy characters, dialogue, recognizable sets, story or distinctive shots. Owner notes: ' + notes}]
     content.extend({'type': 'input_image', 'image_url': 'data:image/jpeg;base64,' + base64.b64encode(frame).decode(), 'detail': 'low'} for frame in frames)
     payload = json.dumps({'model': os.environ.get('OPENAI_MODEL', 'gpt-4.1-mini'),
                           'input': [{'role': 'user', 'content': content}],
