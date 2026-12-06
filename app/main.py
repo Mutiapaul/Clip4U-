@@ -15,6 +15,7 @@ from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from app.power_fantasy import TITLE as PILOT_TITLE, pilot_package
 
 BASE = Path(__file__).resolve().parent.parent
 DATA = Path(os.environ.get('CLIP4U_DATA_DIR', str(BASE / 'data')))
@@ -24,7 +25,7 @@ DB = DATA / 'clip4u.sqlite3'
 TOKEN = os.environ.get('CLIP4U_ADMIN_TOKEN', '')
 if len(TOKEN) < 24:
     raise RuntimeError('Set CLIP4U_ADMIN_TOKEN to a random string of at least 24 characters')
-PILLARS = ['A mysterious signal in a flooded city', 'A courier carrying the last sunrise', 'A lost robot learns to garden', 'A village that remembers tomorrow']
+PILLARS = [PILOT_TITLE, 'The apprentice who could unmake curses', 'A powerless knight borrows the moon', 'The last healer inherits a dragon storm']
 PLATFORMS = ['youtube', 'facebook', 'instagram', 'tiktok']
 
 
@@ -216,10 +217,14 @@ def build_draft(job):
 
 def build_movie_draft(job):
     topic, angle, jid = job['topic'], job['angle'], job['id']
+    if topic == PILOT_TITLE and not job['reference_file']:
+        log(jid, 'Story Team', 'Loaded original prewritten power fantasy pilot; reference style still pending')
+        return pilot_package()
     log(jid, 'Reference Analyst', 'Analyzing transferable visual techniques from reference')
     reference = analyze_reference(job)
     brief = (f'Clip4U is creating a NEW original vertical AI short film. Premise: {topic}. Direction: {angle}. '
              f'Reference technique notes: {reference}. Use only general filmmaking techniques; invent new characters, setting, plot, dialogue, and shot composition. '
+             'Genre: power fantasy, with a clear progression from threat to spectacular earned power. '
              'Target 45-60 seconds, 5-6 short scenes, 9:16. No copyrighted characters, famous faces, cloned voices or reference footage in the final export.')
     story = agent_call('Story Writer', 'Write an original short film with a beginning, turn and satisfying end. Include voiceover or dialogue and six numbered scenes of roughly 8 seconds each. Keep character details consistent.', brief,
                        f'Title: {topic}\nScene 1: [Establish a new character and setting.]\nScene 2: [Show the character goal.]\nScene 3: [Introduce a visual obstacle.]\nScene 4: [The character makes a choice.]\nScene 5: [Show the consequence.]\nScene 6: [Original ending and closing image.]\nVoiceover: [Write original lines after reviewing reference technique notes.]', jid)
