@@ -1,0 +1,140 @@
+{
+ "id": "s2b",
+ "speaker": "oris",
+ "text": "The bell takes what the crown commands.",
+ "audio": "skits/clip4u-storm-voices/voice/s2b.wav",
+ "durationMs": 2107,
+ "words": [
+  {
+   "text": "The",
+   "startMs": 40,
+   "endMs": 264
+  },
+  {
+   "text": "bell",
+   "startMs": 264,
+   "endMs": 489
+  },
+  {
+   "text": "takes",
+   "startMs": 489,
+   "endMs": 938
+  },
+  {
+   "text": "what",
+   "startMs": 938,
+   "endMs": 1162
+  },
+  {
+   "text": "the",
+   "startMs": 1162,
+   "endMs": 1387
+  },
+  {
+   "text": "crown",
+   "startMs": 1387,
+   "endMs": 1611
+  },
+  {
+   "text": "commands.",
+   "startMs": 1611,
+   "endMs": 2060
+  }
+ ],
+ "mouthCues": [
+  {
+   "startMs": 0,
+   "endMs": 10,
+   "shape": "X"
+  },
+  {
+   "startMs": 10,
+   "endMs": 60,
+   "shape": "B"
+  },
+  {
+   "startMs": 60,
+   "endMs": 110,
+   "shape": "A"
+  },
+  {
+   "startMs": 110,
+   "endMs": 250,
+   "shape": "C"
+  },
+  {
+   "startMs": 250,
+   "endMs": 320,
+   "shape": "H"
+  },
+  {
+   "startMs": 320,
+   "endMs": 390,
+   "shape": "B"
+  },
+  {
+   "startMs": 390,
+   "endMs": 600,
+   "shape": "C"
+  },
+  {
+   "startMs": 600,
+   "endMs": 740,
+   "shape": "B"
+  },
+  {
+   "startMs": 740,
+   "endMs": 810,
+   "shape": "F"
+  },
+  {
+   "startMs": 810,
+   "endMs": 1160,
+   "shape": "B"
+  },
+  {
+   "startMs": 1160,
+   "endMs": 1230,
+   "shape": "C"
+  },
+  {
+   "startMs": 1230,
+   "endMs": 1300,
+   "shape": "E"
+  },
+  {
+   "startMs": 1300,
+   "endMs": 1370,
+   "shape": "C"
+  },
+  {
+   "startMs": 1370,
+   "endMs": 1510,
+   "shape": "B"
+  },
+  {
+   "startMs": 1510,
+   "endMs": 1590,
+   "shape": "A"
+  },
+  {
+   "startMs": 1590,
+   "endMs": 1850,
+   "shape": "C"
+  },
+  {
+   "startMs": 1850,
+   "endMs": 2060,
+   "shape": "B"
+  },
+  {
+   "startMs": 2060,
+   "endMs": 2100,
+   "shape": "X"
+  }
+ ],
+ "source": {
+  "words": "estimated",
+  "mouth": "rhubarb"
+ }
+}

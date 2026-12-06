@@ -1,0 +1,65 @@
+{
+ "id": "s3a",
+ "speaker": "ilya",
+ "text": "He is eleven.",
+ "audio": "skits/clip4u-storm-voices/voice/s3a.wav",
+ "durationMs": 813,
+ "words": [
+  {
+   "text": "He",
+   "startMs": 40,
+   "endMs": 188
+  },
+  {
+   "text": "is",
+   "startMs": 188,
+   "endMs": 336
+  },
+  {
+   "text": "eleven.",
+   "startMs": 336,
+   "endMs": 780
+  }
+ ],
+ "mouthCues": [
+  {
+   "startMs": 0,
+   "endMs": 30,
+   "shape": "X"
+  },
+  {
+   "startMs": 30,
+   "endMs": 350,
+   "shape": "B"
+  },
+  {
+   "startMs": 350,
+   "endMs": 420,
+   "shape": "H"
+  },
+  {
+   "startMs": 420,
+   "endMs": 490,
+   "shape": "C"
+  },
+  {
+   "startMs": 490,
+   "endMs": 560,
+   "shape": "G"
+  },
+  {
+   "startMs": 560,
+   "endMs": 770,
+   "shape": "B"
+  },
+  {
+   "startMs": 770,
+   "endMs": 810,
+   "shape": "X"
+  }
+ ],
+ "source": {
+  "words": "estimated",
+  "mouth": "rhubarb"
+ }
+}

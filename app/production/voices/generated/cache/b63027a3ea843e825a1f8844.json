@@ -1,0 +1,105 @@
+{
+ "id": "s10a",
+ "speaker": "ilya",
+ "text": "The storm was never yours.",
+ "audio": "skits/clip4u-storm-voices/voice/s10a.wav",
+ "durationMs": 1399,
+ "words": [
+  {
+   "text": "The",
+   "startMs": 40,
+   "endMs": 260
+  },
+  {
+   "text": "storm",
+   "startMs": 260,
+   "endMs": 480
+  },
+  {
+   "text": "was",
+   "startMs": 480,
+   "endMs": 700
+  },
+  {
+   "text": "never",
+   "startMs": 700,
+   "endMs": 1140
+  },
+  {
+   "text": "yours.",
+   "startMs": 1140,
+   "endMs": 1360
+  }
+ ],
+ "mouthCues": [
+  {
+   "startMs": 0,
+   "endMs": 40,
+   "shape": "X"
+  },
+  {
+   "startMs": 40,
+   "endMs": 190,
+   "shape": "B"
+  },
+  {
+   "startMs": 190,
+   "endMs": 400,
+   "shape": "E"
+  },
+  {
+   "startMs": 400,
+   "endMs": 480,
+   "shape": "A"
+  },
+  {
+   "startMs": 480,
+   "endMs": 530,
+   "shape": "F"
+  },
+  {
+   "startMs": 530,
+   "endMs": 650,
+   "shape": "B"
+  },
+  {
+   "startMs": 650,
+   "endMs": 720,
+   "shape": "C"
+  },
+  {
+   "startMs": 720,
+   "endMs": 790,
+   "shape": "G"
+  },
+  {
+   "startMs": 790,
+   "endMs": 860,
+   "shape": "E"
+  },
+  {
+   "startMs": 860,
+   "endMs": 930,
+   "shape": "C"
+  },
+  {
+   "startMs": 930,
+   "endMs": 1210,
+   "shape": "E"
+  },
+  {
+   "startMs": 1210,
+   "endMs": 1350,
+   "shape": "B"
+  },
+  {
+   "startMs": 1350,
+   "endMs": 1390,
+   "shape": "X"
+  }
+ ],
+ "source": {
+  "words": "estimated",
+  "mouth": "rhubarb"
+ }
+}

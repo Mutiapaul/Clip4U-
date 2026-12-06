@@ -1,0 +1,40 @@
+{
+ "id": "s11a",
+ "speaker": "ren",
+ "text": "Ilya!",
+ "audio": "skits/clip4u-storm-voices/voice/s11a.wav",
+ "durationMs": 730,
+ "words": [
+  {
+   "text": "Ilya!",
+   "startMs": 40,
+   "endMs": 720
+  }
+ ],
+ "mouthCues": [
+  {
+   "startMs": 0,
+   "endMs": 40,
+   "shape": "X"
+  },
+  {
+   "startMs": 40,
+   "endMs": 400,
+   "shape": "B"
+  },
+  {
+   "startMs": 400,
+   "endMs": 680,
+   "shape": "D"
+  },
+  {
+   "startMs": 680,
+   "endMs": 720,
+   "shape": "X"
+  }
+ ],
+ "source": {
+  "words": "estimated",
+  "mouth": "rhubarb"
+ }
+}

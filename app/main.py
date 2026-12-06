@@ -17,6 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from app.power_fantasy import TITLE as PILOT_TITLE, pilot_package
 from app import video_provider, community_content
+from app.production.quality_loop import revise as revise_pilot
 
 BASE = Path(__file__).resolve().parent.parent
 DATA = Path(os.environ.get('CLIP4U_DATA_DIR', str(BASE / 'data')))
@@ -60,6 +61,10 @@ def initialize():
           job_id TEXT NOT NULL, number INTEGER NOT NULL, status TEXT NOT NULL,
           request_id TEXT, status_url TEXT, response_url TEXT, duration INTEGER NOT NULL,
           prompt TEXT NOT NULL, error TEXT, PRIMARY KEY(job_id, number)
+        );
+        CREATE TABLE IF NOT EXISTS production_runs (
+          id TEXT PRIMARY KEY, status TEXT NOT NULL, created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL, report TEXT, error TEXT
         );
         ''')
         c.execute("INSERT OR IGNORE INTO settings VALUES ('autopilot', 'false')")
@@ -344,12 +349,33 @@ def process_generation():
         log(jid, 'Video Generator', f'Scene {n} stopped; no automatic paid retry')
 
 
+def process_production():
+    with connect() as c:
+        row=c.execute("SELECT id FROM production_runs WHERE status='queued' ORDER BY created_at LIMIT 1").fetchone()
+        if not row:return
+        rid=row['id']
+        changed=c.execute("UPDATE production_runs SET status='rendering',updated_at=? WHERE id=? AND status='queued'",(now(),rid))
+        if changed.rowcount!=1:return
+    try:
+        report=revise_pilot(DATA/'production'/rid,max_passes=3)
+        status='creative_review' if report['mechanical_pass'] else 'needs_revision'
+        with connect() as c:
+            c.execute('UPDATE production_runs SET status=?,report=?,updated_at=? WHERE id=?',
+                      (status,json.dumps(report),now(),rid))
+        log(None,'Reviewer',f'Pilot {rid[:8]}: {status}; publishing blocked pending creative and account review')
+    except Exception as exc:
+        with connect() as c:
+            c.execute("UPDATE production_runs SET status='failed',error=?,updated_at=? WHERE id=?",(str(exc)[:300],now(),rid))
+        log(None,'Coordinator',f'Pilot {rid[:8]} failed during revision')
+
+
 async def worker():
     while True:
         try:
             await asyncio.to_thread(maybe_schedule)
             await asyncio.to_thread(process_due)
             await asyncio.to_thread(process_generation)
+            await asyncio.to_thread(process_production)
         except Exception as exc:
             log(None, 'Coordinator', 'Worker error: ' + str(exc)[:180])
         await asyncio.sleep(4)
@@ -362,6 +388,7 @@ async def lifespan(app):
     with connect() as c:
         c.execute("UPDATE jobs SET status='queued' WHERE status='working'")
         c.execute("UPDATE jobs SET status='generation_failed',error='Submission was interrupted; inspect provider billing before retrying' WHERE status='generating' AND id IN (SELECT job_id FROM generation_scenes WHERE status='submitting')")
+        c.execute("UPDATE production_runs SET status='queued' WHERE status='rendering'")
     task = asyncio.create_task(worker())
     yield
     task.cancel()
@@ -393,7 +420,38 @@ def status():
         counts = {r['status']: r['n'] for r in c.execute('SELECT status,count(*) n FROM jobs GROUP BY status')}
     return {'counts': counts, 'autopilot': settings(), 'ai_connected': bool(os.environ.get('OPENAI_API_KEY')),
             'video_connected': bool(os.environ.get('FAL_KEY')),
-            'publishing': 'manual export after approval', 'platforms': PLATFORMS}
+            'publishing': 'blocked until creative review and platform connection', 'platforms': PLATFORMS}
+
+
+@app.post('/api/production/revise', dependencies=[Depends(require_token)])
+def start_revision():
+    with connect() as c:
+        active=c.execute("SELECT id,status FROM production_runs WHERE status IN ('queued','rendering') LIMIT 1").fetchone()
+        if active:return dict(active)
+        rid=uuid.uuid4().hex
+        c.execute('INSERT INTO production_runs(id,status,created_at,updated_at) VALUES(?,?,?,?)',
+                  (rid,'queued',now(),now()))
+    return {'id':rid,'status':'queued'}
+
+
+@app.get('/api/production/latest', dependencies=[Depends(require_token)])
+def latest_revision():
+    with connect() as c:
+        row=c.execute('SELECT * FROM production_runs ORDER BY created_at DESC LIMIT 1').fetchone()
+    if not row:return {'status':'not_started'}
+    result=dict(row);result['report']=json.loads(result['report']) if result['report'] else None
+    return result
+
+
+@app.get('/api/production/{run_id}/video', dependencies=[Depends(require_token)])
+def revision_video(run_id: str):
+    with connect() as c:
+        row=c.execute('SELECT report FROM production_runs WHERE id=?',(run_id,)).fetchone()
+    if not row or not row['report']:raise HTTPException(404,'Review cut is not ready')
+    report=json.loads(row['report']); path=Path(report['chosen']).resolve()
+    if not path.is_relative_to((DATA/'production'/run_id).resolve()) or not path.is_file():
+        raise HTTPException(404,'Review cut is unavailable')
+    return FileResponse(path,media_type='video/mp4',filename='Clip4U-revision.mp4')
 
 
 @app.get('/api/jobs', dependencies=[Depends(require_token)])

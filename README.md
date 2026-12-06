@@ -6,6 +6,12 @@ Watch the [150-second action-led stick-cartoon review cut](https://clip4u-studio
 
 The prior silent text-card preview is retired from the main dashboard. Legacy creator drafts and tools remain in source for existing jobs, but are not the current pilot. No paid video-generation key is configured. The live studio still requires its admin token for job management, and nothing is automatically published to social platforms.
 
+## CPU revision loop
+
+The studio has a **Revise the pilot** action. It renders up to three original stick-cartoon passes with progressively more camera cuts, checks the unchanged twelve-scene story, ten original voiced lines and mouth cues, video/audio format, duration, and measured shot movement. A report and video are stored on the mounted data volume. A failed mechanical check triggers another pass. The loop stops after three tries rather than running forever. It does not call a paid video API.
+
+Motion is only a technical proxy. Passing these checks does **not** certify story clarity, animation polish, resemblance to a reference, or platform readiness. The resulting status is `creative_review` or `needs_revision`; neither publishes. Clip4U has no connected social publishing credentials yet. The user can review the cut in the dashboard, and posting integration can be enabled only after platform accounts are connected and the creative quality gate is solved.
+
 ## Quick start with Docker
 
 1. Copy `.env.example` to `.env`.

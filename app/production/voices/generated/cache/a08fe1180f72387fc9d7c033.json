@@ -1,0 +1,60 @@
+{
+ "id": "s5b",
+ "speaker": "ilya",
+ "text": "You missed one.",
+ "audio": "skits/clip4u-storm-voices/voice/s5b.wav",
+ "durationMs": 789,
+ "words": [
+  {
+   "text": "You",
+   "startMs": 40,
+   "endMs": 182
+  },
+  {
+   "text": "missed",
+   "startMs": 182,
+   "endMs": 466
+  },
+  {
+   "text": "one.",
+   "startMs": 466,
+   "endMs": 750
+  }
+ ],
+ "mouthCues": [
+  {
+   "startMs": 0,
+   "endMs": 40,
+   "shape": "X"
+  },
+  {
+   "startMs": 40,
+   "endMs": 140,
+   "shape": "F"
+  },
+  {
+   "startMs": 140,
+   "endMs": 220,
+   "shape": "A"
+  },
+  {
+   "startMs": 220,
+   "endMs": 520,
+   "shape": "B"
+  },
+  {
+   "startMs": 520,
+   "endMs": 730,
+   "shape": "C"
+  },
+  {
+   "startMs": 730,
+   "endMs": 780,
+   "shape": "X"
+  }
+ ],
+ "source": {
+  "words": "estimated",
+  "mouth": "rhubarb"
+ }
+}

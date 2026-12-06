@@ -1,0 +1,95 @@
+{
+ "id": "s12a",
+ "speaker": "ilya",
+ "text": "Then we free the rest.",
+ "audio": "skits/clip4u-storm-voices/voice/s12a.wav",
+ "durationMs": 1050,
+ "words": [
+  {
+   "text": "Then",
+   "startMs": 40,
+   "endMs": 234
+  },
+  {
+   "text": "we",
+   "startMs": 234,
+   "endMs": 428
+  },
+  {
+   "text": "free",
+   "startMs": 428,
+   "endMs": 622
+  },
+  {
+   "text": "the",
+   "startMs": 622,
+   "endMs": 816
+  },
+  {
+   "text": "rest.",
+   "startMs": 816,
+   "endMs": 1010
+  }
+ ],
+ "mouthCues": [
+  {
+   "startMs": 0,
+   "endMs": 40,
+   "shape": "X"
+  },
+  {
+   "startMs": 40,
+   "endMs": 170,
+   "shape": "C"
+  },
+  {
+   "startMs": 170,
+   "endMs": 240,
+   "shape": "F"
+  },
+  {
+   "startMs": 240,
+   "endMs": 310,
+   "shape": "B"
+  },
+  {
+   "startMs": 310,
+   "endMs": 380,
+   "shape": "G"
+  },
+  {
+   "startMs": 380,
+   "endMs": 520,
+   "shape": "B"
+  },
+  {
+   "startMs": 520,
+   "endMs": 590,
+   "shape": "C"
+  },
+  {
+   "startMs": 590,
+   "endMs": 660,
+   "shape": "B"
+  },
+  {
+   "startMs": 660,
+   "endMs": 800,
+   "shape": "C"
+  },
+  {
+   "startMs": 800,
+   "endMs": 1010,
+   "shape": "B"
+  },
+  {
+   "startMs": 1010,
+   "endMs": 1050,
+   "shape": "X"
+  }
+ ],
+ "source": {
+  "words": "estimated",
+  "mouth": "rhubarb"
+ }
+}

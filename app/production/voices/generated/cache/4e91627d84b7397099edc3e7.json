@@ -1,0 +1,70 @@
+{
+ "id": "s8a",
+ "speaker": "ilya",
+ "text": "You found me.",
+ "audio": "skits/clip4u-storm-voices/voice/s8a.wav",
+ "durationMs": 756,
+ "words": [
+  {
+   "text": "You",
+   "startMs": 40,
+   "endMs": 267
+  },
+  {
+   "text": "found",
+   "startMs": 267,
+   "endMs": 493
+  },
+  {
+   "text": "me.",
+   "startMs": 493,
+   "endMs": 720
+  }
+ ],
+ "mouthCues": [
+  {
+   "startMs": 0,
+   "endMs": 40,
+   "shape": "X"
+  },
+  {
+   "startMs": 40,
+   "endMs": 180,
+   "shape": "F"
+  },
+  {
+   "startMs": 180,
+   "endMs": 250,
+   "shape": "G"
+  },
+  {
+   "startMs": 250,
+   "endMs": 390,
+   "shape": "C"
+  },
+  {
+   "startMs": 390,
+   "endMs": 460,
+   "shape": "B"
+  },
+  {
+   "startMs": 460,
+   "endMs": 540,
+   "shape": "A"
+  },
+  {
+   "startMs": 540,
+   "endMs": 710,
+   "shape": "B"
+  },
+  {
+   "startMs": 710,
+   "endMs": 750,
+   "shape": "X"
+  }
+ ],
+ "source": {
+  "words": "estimated",
+  "mouth": "rhubarb"
+ }
+}

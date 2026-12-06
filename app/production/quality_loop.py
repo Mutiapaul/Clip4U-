@@ -1,0 +1,99 @@
+"""Bounded CPU revision loop for the original Clip4U pilot.
+
+Mechanical checks only. A motion score cannot judge story clarity, aesthetics,
+rights, or whether a video is ready to publish. No platform API is called here.
+"""
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+
+from app.power_fantasy import pilot_package
+from app.production.soundbed import make as make_soundbed
+
+VOICE_IDS={'s2a','s2b','s3a','s4a','s5a','s5b','s8a','s10a','s11a','s12a'}
+PACES=('measured','fast','rapid')
+
+
+def run(*cmd,env=None):
+    return subprocess.run(cmd,check=True,capture_output=True,text=True,env=env).stdout
+
+
+def probe(path):
+    data=json.loads(run('ffprobe','-v','error','-show_entries','format=duration','-show_entries',
+                        'stream=codec_name,width,height','-of','json',str(path)))
+    streams=data['streams']; video=next((s for s in streams if s['codec_name']=='h264'),{})
+    audio=next((s for s in streams if s['codec_name']=='aac'),{})
+    return {'duration':float(data['format']['duration']),'width':video.get('width'),
+            'height':video.get('height'),'audio':bool(audio)}
+
+
+def motion_rate(path):
+    p=subprocess.run(['ffmpeg','-v','error','-i',str(path),'-vf','fps=1,scale=90:160,format=gray',
+                      '-f','rawvideo','pipe:1'],capture_output=True,check=True)
+    frames=np.frombuffer(p.stdout,np.uint8).reshape(-1,160,90).astype(np.float32)
+    if len(frames)<2:return 0.0
+    changes=np.abs(frames[1:]-frames[:-1]).mean((1,2))
+    return round(float(np.mean(changes>10)),3)
+
+
+def continuity():
+    story=pilot_package()['script']
+    count=sum(f'\n{i} ·' in story for i in range(1,13))
+    root=Path(__file__).resolve().parent/'voices'
+    voice={p.stem for p in (root/'voice').glob('*.wav')}
+    cues={json.loads(p.read_text())['id'] for p in (root/'generated/cache').glob('*.json')}
+    return {'planned_scenes':count,'voices_complete':VOICE_IDS<=voice,
+            'mouth_cues_complete':VOICE_IDS<=cues}
+
+
+def render(root,pace,output):
+    raw=root/(pace+'-raw.mp4'); pcm=root/'original-soundbed.pcm'
+    if not pcm.exists():make_soundbed(pcm)
+    env=os.environ.copy();env['CLIP4U_PACE']=pace
+    subprocess.run([sys.executable,'-m','app.production.stick_episode',
+                    str(Path(__file__).resolve().parent/'voices'),str(raw)],
+                   check=True,env=env,stdout=subprocess.DEVNULL)
+    subprocess.run(['ffmpeg','-nostdin','-hide_banner','-loglevel','error','-y','-i',str(raw),
+                    '-f','s16le','-ar','22050','-ac','1','-i',str(pcm),
+                    '-filter_complex','[0:a]volume=1[voice];[1:a]volume=.65[bed];'
+                    '[voice][bed]amix=inputs=2:duration=first:normalize=0[a]',
+                    '-map','0:v','-map','[a]','-c:v','libx264','-preset','veryfast','-crf','30',
+                    '-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-movflags','+faststart',str(output)],check=True)
+    raw.unlink(missing_ok=True)
+
+
+def revise(output_dir, reference=None, max_passes=3):
+    root=Path(output_dir);root.mkdir(parents=True,exist_ok=True)
+    target=.65
+    reference_rate=None
+    if reference:
+        reference_rate=motion_rate(reference)
+        target=max(.4,min(.8,reference_rate*.7))
+    stable=continuity();attempts=[];chosen=None
+    for pace in PACES[:max(1,min(max_passes,3))]:
+        candidate=root/(f'pilot-{pace}.mp4')
+        render(root,pace,candidate)
+        metadata=probe(candidate);motion=motion_rate(candidate)
+        mechanical=(abs(metadata['duration']-150)<1 and metadata['width']==720 and
+                    metadata['height']==1280 and metadata['audio'] and motion>=target and
+                    stable['planned_scenes']==12 and stable['voices_complete'] and stable['mouth_cues_complete'])
+        attempts.append({'pace':pace,'file':str(candidate),'motion_rate':motion,
+                         'motion_target':round(target,3),'media':metadata,'mechanical_pass':mechanical,
+                         'revision_note':'Increase motivated shot and character movement' if motion<target else 'Check story clarity, visual quality and rights'})
+        if chosen and chosen!=candidate:chosen.unlink(missing_ok=True)
+        chosen=candidate
+        if mechanical:break
+    report={'story':stable,'reference_motion_rate':reference_rate,'attempts':attempts,
+            'chosen':str(chosen),'mechanical_pass':attempts[-1]['mechanical_pass'],
+            'creative_review':'required','publish_ready':False,
+            'publish_block':'Creative quality cannot be certified by motion/format checks; publishing credentials are not configured.'}
+    (root/'review.json').write_text(json.dumps(report,indent=2))
+    return report
+
+
+if __name__=='__main__':
+    print(json.dumps(revise(sys.argv[1],sys.argv[2] if len(sys.argv)>2 else None),indent=2))

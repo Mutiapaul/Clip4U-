@@ -1,0 +1,90 @@
+{
+ "id": "s2a",
+ "speaker": "ilya",
+ "text": "Give him his voice back.",
+ "audio": "skits/clip4u-storm-voices/voice/s2a.wav",
+ "durationMs": 1128,
+ "words": [
+  {
+   "text": "Give",
+   "startMs": 40,
+   "endMs": 337
+  },
+  {
+   "text": "him",
+   "startMs": 337,
+   "endMs": 486
+  },
+  {
+   "text": "his",
+   "startMs": 486,
+   "endMs": 634
+  },
+  {
+   "text": "voice",
+   "startMs": 634,
+   "endMs": 931
+  },
+  {
+   "text": "back.",
+   "startMs": 931,
+   "endMs": 1080
+  }
+ ],
+ "mouthCues": [
+  {
+   "startMs": 0,
+   "endMs": 220,
+   "shape": "B"
+  },
+  {
+   "startMs": 220,
+   "endMs": 300,
+   "shape": "A"
+  },
+  {
+   "startMs": 300,
+   "endMs": 460,
+   "shape": "B"
+  },
+  {
+   "startMs": 460,
+   "endMs": 530,
+   "shape": "G"
+  },
+  {
+   "startMs": 530,
+   "endMs": 600,
+   "shape": "E"
+  },
+  {
+   "startMs": 600,
+   "endMs": 670,
+   "shape": "B"
+  },
+  {
+   "startMs": 670,
+   "endMs": 750,
+   "shape": "A"
+  },
+  {
+   "startMs": 750,
+   "endMs": 1010,
+   "shape": "C"
+  },
+  {
+   "startMs": 1010,
+   "endMs": 1080,
+   "shape": "B"
+  },
+  {
+   "startMs": 1080,
+   "endMs": 1120,
+   "shape": "X"
+  }
+ ],
+ "source": {
+  "words": "estimated",
+  "mouth": "rhubarb"
+ }
+}

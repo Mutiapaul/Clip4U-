@@ -1,0 +1,70 @@
+{
+ "id": "s5a",
+ "speaker": "oris",
+ "text": "That bloodline ended.",
+ "audio": "skits/clip4u-storm-voices/voice/s5a.wav",
+ "durationMs": 1314,
+ "words": [
+  {
+   "text": "That",
+   "startMs": 30,
+   "endMs": 238
+  },
+  {
+   "text": "bloodline",
+   "startMs": 238,
+   "endMs": 863
+  },
+  {
+   "text": "ended.",
+   "startMs": 863,
+   "endMs": 1280
+  }
+ ],
+ "mouthCues": [
+  {
+   "startMs": 0,
+   "endMs": 30,
+   "shape": "X"
+  },
+  {
+   "startMs": 30,
+   "endMs": 160,
+   "shape": "B"
+  },
+  {
+   "startMs": 160,
+   "endMs": 320,
+   "shape": "A"
+  },
+  {
+   "startMs": 320,
+   "endMs": 500,
+   "shape": "B"
+  },
+  {
+   "startMs": 500,
+   "endMs": 640,
+   "shape": "H"
+  },
+  {
+   "startMs": 640,
+   "endMs": 990,
+   "shape": "C"
+  },
+  {
+   "startMs": 990,
+   "endMs": 1270,
+   "shape": "B"
+  },
+  {
+   "startMs": 1270,
+   "endMs": 1310,
+   "shape": "X"
+  }
+ ],
+ "source": {
+  "words": "estimated",
+  "mouth": "rhubarb"
+ }
+}

@@ -1,0 +1,75 @@
+{
+ "id": "s4a",
+ "speaker": "oris",
+ "text": "An empty inheritance.",
+ "audio": "skits/clip4u-storm-voices/voice/s4a.wav",
+ "durationMs": 1424,
+ "words": [
+  {
+   "text": "An",
+   "startMs": 40,
+   "endMs": 207
+  },
+  {
+   "text": "empty",
+   "startMs": 208,
+   "endMs": 542
+  },
+  {
+   "text": "inheritance.",
+   "startMs": 543,
+   "endMs": 1380
+  }
+ ],
+ "mouthCues": [
+  {
+   "startMs": 0,
+   "endMs": 40,
+   "shape": "X"
+  },
+  {
+   "startMs": 40,
+   "endMs": 300,
+   "shape": "C"
+  },
+  {
+   "startMs": 300,
+   "endMs": 380,
+   "shape": "A"
+  },
+  {
+   "startMs": 380,
+   "endMs": 680,
+   "shape": "B"
+  },
+  {
+   "startMs": 680,
+   "endMs": 890,
+   "shape": "C"
+  },
+  {
+   "startMs": 890,
+   "endMs": 1030,
+   "shape": "B"
+  },
+  {
+   "startMs": 1030,
+   "endMs": 1240,
+   "shape": "C"
+  },
+  {
+   "startMs": 1240,
+   "endMs": 1380,
+   "shape": "B"
+  },
+  {
+   "startMs": 1380,
+   "endMs": 1420,
+   "shape": "X"
+  }
+ ],
+ "source": {
+  "words": "estimated",
+  "mouth": "rhubarb"
+ }
+}
