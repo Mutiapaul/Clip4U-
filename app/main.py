@@ -70,6 +70,9 @@ def initialize():
         c.execute("INSERT OR IGNORE INTO settings VALUES ('autopilot', 'false')")
         c.execute("INSERT OR IGNORE INTO settings VALUES ('daily_hour_utc', '2')")
         c.execute("INSERT OR IGNORE INTO settings VALUES ('last_day', '')")
+        # Kick off one bounded, free CPU revision run after first deployment.
+        c.execute("INSERT OR IGNORE INTO production_runs(id,status,created_at,updated_at) VALUES(?,?,?,?)",
+                  ('initial-pilot','queued',now(),now()))
         columns = {r['name'] for r in c.execute('PRAGMA table_info(jobs)')}
         for name, definition in [('kind', "TEXT NOT NULL DEFAULT 'creator'"),
                                  ('reference_notes', "TEXT NOT NULL DEFAULT ''"),
