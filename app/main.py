@@ -455,8 +455,8 @@ async def upload_reference(job_id: str, file: UploadFile = File(...)):
 @app.post('/api/jobs/{job_id}/scene/{scene_number}', dependencies=[Depends(require_token)])
 async def upload_scene(job_id: str, scene_number: int, file: UploadFile = File(...)):
     job = one(job_id)
-    if job['kind'] != 'movie' or job['status'] not in ('review', 'approved') or not 1 <= scene_number <= 6:
-        raise HTTPException(409, 'Upload scenes 1 to 6 after the movie package is drafted')
+    if job['kind'] != 'movie' or job['status'] not in ('review', 'approved') or not 1 <= scene_number <= 12:
+        raise HTTPException(409, 'Upload scenes 1 to 12 after the movie package is drafted')
     if (file.content_type or '').split(';')[0] not in ('video/mp4', 'video/quicktime', 'video/webm'):
         raise HTTPException(415, 'Use an MP4, MOV or WebM scene')
     path = DATA / 'media' / f'{job_id}-scene-{scene_number}.mp4'
@@ -480,7 +480,7 @@ def assemble(job_id: str):
     job = one(job_id)
     if job['kind'] != 'movie' or job['status'] != 'approved':
         raise HTTPException(409, 'Approve the movie package before assembly')
-    sources = [DATA / 'media' / f'{job_id}-scene-{i}.mp4' for i in range(1, 7)]
+    sources = [DATA / 'media' / f'{job_id}-scene-{i}.mp4' for i in range(1, 13)]
     count = sum(p.is_file() for p in sources)
     if count < 2 or not all(p.is_file() for p in sources[:count]):
         raise HTTPException(409, 'Upload at least two consecutively numbered scenes')

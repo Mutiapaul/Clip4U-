@@ -1,4 +1,4 @@
-"""Original, prewritten Clip4U pilot. No model or video rendering is implied."""
+"""An original Clip4U production package inspired by broad techniques in a supplied Reel."""
 
 TITLE = 'The Girl Who Stole the Storm'
 
@@ -7,45 +7,51 @@ def pilot_package():
     return {
         'mode': 'curated_pilot',
         'kind': 'movie',
-        'research': ('Original Clip4U power fantasy pilot. Visual target: cinematic 9:16, 48–54 seconds, '
-                     'six shots, photoreal period-fantasy acting, warm palace interiors, emotional close-ups. '
-                     'A partial viewing of the linked Reel showed warm period interiors, tearful close-ups and court reaction shots; its full edit and effects '
-                     'cannot be matched until a video or screenshots are provided.'),
+        'research': '''Reference analysis (user-supplied 720×1280 MP4, 150 seconds): photoreal period fantasy; ornate warm palace interiors and a contrasting cool forest; dialogue and reaction shots carry the story; expressive face and tear close-ups; frequent straight cuts, often 1–3 seconds apart, interspersed with longer emotional holds; a focused, luminous magic effect; small readable white dialogue subtitles low in frame. The sample has existing channel marks, characters, plot and dialogue that are not used in the Clip4U film. The Clip4U treatment uses the general pacing, lighting, framing and emotion, with its own setting, power and story. A storyboard cannot guarantee identical rendering quality: the generated clips, performances, sound and final edit must be inspected.''',
         'script': '''THE GIRL WHO STOLE THE STORM — Episode 1: The First Spark
-Genre: power fantasy. Running time: approximately 51 seconds.
+Original power fantasy · 9:16 · Target 150 seconds · 12 story scenes, with reaction inserts.
 
-1 (0–7s) HOOK. In a candlelit palace hall above a rain-soaked cliff city, a massive black bell silences the sky. Street courier Ilya Venn kneels beside her little brother Ren as his lantern goes out. VO: “In Veyra, the king owned every storm.”
-2 (7–15s) DISCOVERY. A tear runs down Ilya's cheek. A gold fracture appears under her palm. Rain dripping through the hall's cracked roof stops midair. Ren whispers: “Ilya… what did you do?”
-3 (15–23s) THREAT. Courtiers recoil as three faceless Bellguard descend the palace stairway. Their captain points a soundless blade at Ren. Ilya stands between them. VO: “Then he came for the only light I had left.”
-4 (23–32s) FIRST POWER. Ilya catches one falling raindrop. It blossoms into a ring of gold lightning; every suspended drop becomes a tiny star. The captain charges. Ilya: “Then take mine.”
-5 (32–42s) PAYOFF. After a close-up of Ren's fearful face, a low tracking shot follows Ilya's step. She sweeps her hand upward; a luminous storm wing lifts the blade away and shatters the black bell overhead. The city hears thunder for the first time in years.
-6 (42–51s) END / SERIES HOOK. Dawn pours through the broken bell into the hall. The stunned court watches Ren laugh. On a distant tower, six more black bells answer with a single ominous pulse. Ilya looks up; a second wing flickers. VO: “One bell down. Six skies to free.”
+1 · 0–10s · HOOK. Inside the candlelit Hall of Bells, the sky abruptly goes silent. Ilya Venn, a palace courier, catches her younger brother Ren as his glass lantern dies. The court turns to stare. CAPTION: “They stole the thunder. Then they came for her brother.”
+2 · 10–22s · ACCUSATION. Bellkeeper Oris claims Ren touched a forbidden lantern. An enormous black bell tolls without sound; Ren tries to speak but no voice comes out. Ilya: “Give him his voice back.” Oris: “The bell takes what the crown commands.”
+3 · 22–34s · COURT REACTIONS. The nobles look away. Ilya sees a tear on Ren's face, then a drop of rain slipping through the fractured ceiling. She moves toward him; Bellguard block her. Ilya: “He is eleven.”
+4 · 34–46s · CHOICE. Oris offers to release Ren if Ilya kneels and surrenders an ancient brass satchel she carries. She kneels, but quietly opens the satchel: inside is an empty silver vial that once belonged to their mother. Oris smirks: “An empty inheritance.”
+5 · 46–58s · FIRST SPARK. Ilya lifts the vial beneath the falling raindrop. The drop stops in midair, lit gold from within. The room goes still. Oris: “That bloodline ended.” Ilya: “You missed one.”
+6 · 58–70s · THREAT. The Bellguard captain lunges. Ilya tries to command the suspended rain; it flickers and fails. The blade cuts the vial's chain, not her. The vial spins across the stone floor. The court recoils.
+7 · 70–82s · LOW POINT. Oris raises a second silent toll. Ren collapses to his knees as the glass lantern dims. A long close-up holds on Ilya's wet eyes. She cannot reach him through the guards. No dialogue; music drops to a heartbeat.
+8 · 82–94s · REN'S ACTION. Ren cannot speak, but he pushes his lantern along the floor to Ilya. It stops beside the silver vial. Their reflections meet in the glass. Ilya whispers: “You found me.”
+9 · 94–107s · AWAKENING. Ilya's tear lands in the vial, joining the suspended rain. Gold lightning threads through individual droplets, then folds into the shape of a single storm wing behind her. Keep the effect precise and physically grounded, not a full-screen explosion.
+10 · 107–122s · PAYOFF. The captain charges again. Ilya steps forward; her wing deflects the blade into the ceiling. Rain pours through the arch and freezes around the Bellguard, trapping armor without harming anyone. Ilya: “The storm was never yours.”
+11 · 122–137s · RESOLUTION. Ilya lifts the vial. The black bell fractures, the silence breaks, and thunder rolls across Veyra. Ren's voice returns: “Ilya!” She kneels and embraces him as the court watches. Oris flees through a side door.
+12 · 137–150s · SERIES HOOK. Warm dawn fills the hall. Beyond the arch, six distant bells answer the first with ominous pulses. Ilya and Ren look toward them. Ilya: “Then we free the rest.” Cut on a thunder beat to THE GIRL WHO STOLE THE STORM · PART 1 · Clip4U.
 
-End card: THE GIRL WHO STOLE THE STORM · PART 1 · Clip4U.''',
-        'scene_prompts': '''CONSISTENCY BIBLE
-Ilya Venn: original 22-year-old courier, warm brown skin, short textured black hair, thin scar across left brow, weathered charcoal cloak with a gold stitch on its right shoulder, brass satchel. Her magic is gold lightning shaped from suspended rain; no fire or purple energy.
-Ren: original 11-year-old boy, close-cropped curls, ochre scarf, small unlit glass lantern. Bellguard: three anonymous figures in matte dark armor with smooth masks; captain carries one straight dark blade.
-Veyra: original vertical cliff city with a candlelit palace hall, carved stone stairway, arched windows and enormous black bells. Night rain shifts toward dawn. Color lock: warm amber faces and candlelight, cool silver rain outside, restrained molten gold magic. Photoreal period-fantasy styling and expressive human performances. No logos, famous faces, text in generated footage or borrowed footage.
+All dialogue is original. Record performances with consent; produce dialogue captions in the editor, not in generated footage.''',
+        'scene_prompts': '''VISUAL BIBLE — lock before generating video
+Ilya Venn: 22-year-old original courier, warm brown skin, short textured black hair, thin scar through left eyebrow, weathered charcoal cloak with one gold stitch on right shoulder, brass satchel and small silver vial. Ren: original eleven-year-old brother, close-cropped curls, ochre scarf, glass lantern. Oris: older Bellkeeper with slate formal robes and a bronze collar. Bellguard: dark matte armor and plain smooth masks, captain with one straight dark blade. Never use the reference cast, faces, costumes, character names, plot or footage.
+Veyra: original cliff city; Hall of Bells has limestone columns, tall arched windows, gold candle sconces and a cracked roof. Amber skin tones and practical candlelight contrast with cool blue rain and silver daylight. Magic is precise molten-gold lightning inside suspended droplets, forming one translucent wing. Natural lens depth, fine fabric detail, believable acting and eye lines. Generate no text, logos, subtitles or watermark in footage.
+Use the same approved character and location reference images and seeds across shots. Generate separate 9:16 clips, preferably with controlled camera moves. The numbered scenes below are story blocks; create reaction inserts inside them to achieve the quick editorial rhythm.
 
-Generate six separate 9:16 shots. Reuse the same character reference images, wardrobe and location references for every shot. Each prompt contains one main motion; keep screen direction left-to-right and Ilya's gold stitch visible.
-
-1 · 7s · Establish the original candlelit palace hall in a photoreal wide shot, then push toward Ilya kneeling with Ren and his dying lantern; a colossal black bell hangs beyond an arched window in the rain. Warm faces, natural fabric, stone detail, expressive acting. End with Ilya's hand near the ground.
-2 · 8s · Intimate close-up on Ilya's tearful face, then tilt to her palm: a thin gold fracture glows under skin, roof-drip raindrops freeze, Ren's surprised face comes into focus behind her. Warm candlelight on skin, restrained gold bounce, one continuous move.
-3 · 8s · Brief court reaction shot, then low angle behind Ilya's charcoal cloak as three Bellguard descend the palace stairs; their captain raises a dark blade toward Ren. Keep Ren safely behind Ilya, expressive faces, no injury shown.
-4 · 9s · Close-up on Ilya catching one suspended raindrop, then orbit 90 degrees as a clean ring of gold lightning expands and frozen drops glint like stars. Keep her face, left brow scar, cloak and brass satchel consistent; legible hands and anatomy.
-5 · 10s · Low lateral tracking shot of Ilya stepping forward and lifting her arm. One gold storm wing arcs upward, disarms the captain and fractures the enormous black bell into harmless light and stone dust overhead. One continuous action, grounded camera shake only on impact.
-6 · 9s · Medium shot at dawn inside the hall: the court falls silent, Ren's lantern lights gold as he smiles, Ilya faces six distant towers through the arch;  a faint second wing forms behind her while the remaining bells pulse. Slow dolly out to a strong cliffhanger composition; leave clean lower area for editor-added title.''',
-        'edit_plan': '''Timeline: 0:00 bell impact and instant visual hook; hold close-ups long enough for emotion, then hard cuts on movement at 0:07, 0:15 and 0:23; brief speed ramp only into the bell strike at 0:38; sound drop for 6 frames before thunder; cut to warm dawn at 0:42; title card after 0:51.
-Sound: original or licensed low pulse, rain bed, brass bell, restrained magical crackle, one thunder hit, then warm resolving chord. Record original dialogue/VO; do not clone a real person's voice. Mix dialogue clearly above effects; make captions in the editor with safe margins.
-Quality gate: compare face, scar, cloak stitch and satchel in all six shots; check hands and geometry frame by frame, consistent action direction, no flicker or warped props, safe sound levels, legible captions and a full 1080×1920 master. Re-render failed shots before assembling. This package is a storyboard, not rendered footage.''',
-        'distribution': '''YouTube Shorts title: She Stole the Storm to Save Her Brother | Clip4U Fantasy Short
-YouTube: The king took the sky. Ilya took it back. Part 1 of an original power fantasy series. #ShortFilm #Fantasy #Clip4U
-Facebook: What if one raindrop could break a kingdom? The Girl Who Stole the Storm — Part 1. Would you watch Part 2?
-Instagram: One bell down. Six skies to free. Original fantasy short by Clip4U. #FantasyReels #AIShortFilm
-TikTok: She caught ONE raindrop and changed everything ⚡ Part 1 of The Girl Who Stole the Storm. #FantasyTok #Clip4U
-Disclosure: Original fictional story; visuals created with AI-assisted production when rendered. Adjust disclosure to each platform's current controls before posting.''',
+1 · 10s · Establish candlelit limestone hall and black bell through arch; push to Ilya catching Ren as his lantern dies. Strong court silhouettes, photoreal period fantasy.
+2 · 12s · Medium on imposing Oris, reverse close-up of Ren attempting to speak, then Ilya's reaction. Silent bell vibration visible in candles; no borrowed design.
+3 · 12s · Warm court reaction inserts, close-up of Ren's tear, macro raindrop descending from ceiling, guard crossing into Ilya's path. Preserve screen direction.
+4 · 12s · Wide court tableau as Ilya kneels, intimate insert of original silver vial in brass satchel, Oris expression. Subtle handheld human movement.
+5 · 12s · Extreme close-up of vial under one rain drop; suspended droplet glows gold, rack focus to Ilya's resolved expression, court goes still.
+6 · 12s · Low angle captain approaching; blade severs vial chain; vial slides across textured stone. Safe choreography, no strike to bodies.
+7 · 12s · Held, emotionally legible close-up on Ilya's wet eyes; cut to dimming lantern and Ren kneeling. Natural tears and restrained camera push.
+8 · 12s · Ren slides lantern toward silver vial; close-up of reflected sibling faces in glass and Ilya reaching for it. Warm practical light.
+9 · 13s · Tear meets vial and gold rain filaments form one translucent storm wing behind Ilya. Clear hand anatomy, coherent particle path, grounded light spill.
+10 · 15s · Lateral tracking as Ilya steps and gold wing turns the captain's blade upward; rain freezes around armor. Reaction insert of court, no gore.
+11 · 15s · Wide black bell fractures; thunder and daylight enter hall; Ren speaks and embraces Ilya. Show physical stone dust, consistent lighting and faces.
+12 · 13s · Dawn close-up of siblings; pull back through arch to six distant bells pulsing across the original cliff city. Leave bottom safe area for title added in editor.''',
+        'edit_plan': '''150-second structure: accusation and family stakes (0–46); power mystery and failed attempt (46–82); emotional pivot (82–94); magic reveal and payoff (94–137); six-bell cliffhanger (137–150). Prefer clean straight cuts and motivated reaction inserts, typically 1–3 seconds while dialogue is active; allow the tearful low point and magical emergence to breathe. Avoid random speed ramps or constant effects. A brief silence before thunder makes the payoff stronger.
+Captions: one or two short white lines with subtle dark shadow, centered in a mobile-safe lower zone above platform controls; time to dialogue, never burn the reference's captions or channel marks. Sound: original/consented voices, licensed or original low orchestral pulse, candle and cloth foley, muted bell, rain, one musical swell and a thunder impact. Do not reuse reference audio.
+QC: compare Ilya's scar/cloak stitch/vial, Ren's scarf/lantern, Oris, hall layout, eyelines and screen direction across all 12 blocks; examine motion for flicker, warped hands and impossible physics. Review each clip at native 720×1280 or better and export a 1080×1920 master after sound and captions. The current Clip4U assembler makes a silent review cut; final sound, captions and image quality still require production and review.''',
+        'distribution': '''YouTube Shorts: She Stole the Storm to Save Her Brother | Original Fantasy Film · Clip4U
+Facebook: The king silenced the sky. One courier found the last storm. The Girl Who Stole the Storm — Part 1.
+Instagram: A brother lost his voice. His sister found thunder. Original power fantasy film by Clip4U. #FantasyReels #ShortFilm
+TikTok: The bell stole his voice. Her first spell broke the kingdom's silence. Part 1 ⚡ #FantasyTok #Clip4U
+Disclosure: Original fictional film with AI-assisted visuals when rendered. Apply each platform's current AI-content controls as appropriate.''',
         'platforms': ['youtube', 'facebook', 'instagram', 'tiktok'],
-        'review_checklist': ['Review original character continuity', 'Generate and inspect six original scene clips',
-                             'Record or license sound', 'Add captions and platform AI labels',
+        'review_checklist': ['Original cast, story and visual continuity', 'Generate and inspect twelve scene blocks',
+                             'Record or license dialogue, sound and music', 'Add captions and platform AI labels',
                              'Approve final export before publishing'],
     }
