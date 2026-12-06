@@ -1,10 +1,12 @@
-# Clip4U Bot Team — first working version
+# Clip4U Movie Studio — first working version
+
+The dashboard now starts original AI movie projects. See `MOVIE.md` for reference analysis, story and scene prompts, scene upload, and silent review-cut assembly.
 
 For managed Railway hosting, follow `RAILWAY.md`. For your own Coolify server, follow `COOLIFY.md` and deploy using `compose.coolify.yaml`.
 
-An always-on content studio for Clip4U, built around a coordinator and specialist roles: Researcher, Writer, Editor, Distributor and Reviewer. It queues briefs, prepares script and edit plans, drafts captions for YouTube/Facebook/Instagram/TikTok, accepts creator footage, renders a vertical clip, and exports an approved posting package. The activity log shows each role's work.
+An always-on production studio for Clip4U, with a coordinator and specialist movie roles: Reference Analyst, Story Writer, Visual Director, Editor, Distributor and Reviewer. It queues movie briefs, prepares original stories and scene prompts, drafts platform captions, assembles uploaded scene clips into a silent review cut, and exports an approved production package. The activity log shows each role's work.
 
-**Current boundary:** This version does not post to social accounts. It does not generate finished video footage from text. The downloadable clip comes from video you own and upload. Without an OpenAI API key, it creates clearly labeled starter templates rather than AI-written scripts. Any source research, facts, and product claims require a human to check them.
+**Current boundary:** This version does not post to social accounts or generate finished video footage from text. The assembled review cut comes from original clips you upload. Without an OpenAI API key, it creates clearly labeled starter templates rather than AI-written stories or visual reference analysis. Add licensed sound in a video editor before publishing.
 
 ## Quick start with Docker
 

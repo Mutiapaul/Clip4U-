@@ -1,4 +1,5 @@
 import asyncio
+import base64
 import json
 import os
 import secrets
@@ -23,7 +24,7 @@ DB = DATA / 'clip4u.sqlite3'
 TOKEN = os.environ.get('CLIP4U_ADMIN_TOKEN', '')
 if len(TOKEN) < 24:
     raise RuntimeError('Set CLIP4U_ADMIN_TOKEN to a random string of at least 24 characters')
-PILLARS = ['AI video tool test', 'creator workflow experiment', 'before and after editing demonstration', 'practical creator tip']
+PILLARS = ['A mysterious signal in a flooded city', 'A courier carrying the last sunrise', 'A lost robot learns to garden', 'A village that remembers tomorrow']
 PLATFORMS = ['youtube', 'facebook', 'instagram', 'tiktok']
 
 
@@ -57,6 +58,12 @@ def initialize():
         c.execute("INSERT OR IGNORE INTO settings VALUES ('autopilot', 'false')")
         c.execute("INSERT OR IGNORE INTO settings VALUES ('daily_hour_utc', '2')")
         c.execute("INSERT OR IGNORE INTO settings VALUES ('last_day', '')")
+        columns = {r['name'] for r in c.execute('PRAGMA table_info(jobs)')}
+        for name, definition in [('kind', "TEXT NOT NULL DEFAULT 'creator'"),
+                                 ('reference_notes', "TEXT NOT NULL DEFAULT ''"),
+                                 ('reference_file', 'TEXT')]:
+            if name not in columns:
+                c.execute(f'ALTER TABLE jobs ADD COLUMN {name} {definition}')
 
 
 def log(job_id, agent, message):
@@ -94,6 +101,8 @@ class NewJob(BaseModel):
     topic: str = Field(min_length=3, max_length=240)
     angle: str = Field(default='', max_length=500)
     due_at: datetime | None = None
+    kind: str = Field(default='movie', pattern='^(movie|creator)$')
+    reference_notes: str = Field(default='', max_length=2000)
 
 
 class Autopilot(BaseModel):
@@ -111,15 +120,17 @@ class DraftEdit(BaseModel):
     script: str = Field(min_length=1, max_length=12000)
     edit_plan: str = Field(min_length=1, max_length=12000)
     distribution: str = Field(min_length=1, max_length=12000)
+    scene_prompts: str | None = Field(default=None, max_length=18000)
 
 
-def create_job(topic, angle='', due_at=None, source='manual'):
+def create_job(topic, angle='', due_at=None, source='manual', kind='movie', reference_notes=''):
     job_id = uuid.uuid4().hex
     at = (due_at or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat()
     with connect() as c:
-        c.execute('INSERT INTO jobs(id,topic,angle,status,created_at,due_at,updated_at,source) VALUES(?,?,?,?,?,?,?,?)',
-                  (job_id, topic, angle, 'queued', now(), at, now(), source))
-    log(job_id, 'Coordinator', 'Queued content brief')
+        status = 'awaiting_reference' if kind == 'movie' and not reference_notes else 'queued'
+        c.execute('INSERT INTO jobs(id,topic,angle,status,created_at,due_at,updated_at,source,kind,reference_notes) VALUES(?,?,?,?,?,?,?,?,?,?)',
+                  (job_id, topic, angle, status, now(), at, now(), source, kind, reference_notes))
+    log(job_id, 'Coordinator', 'Awaiting reference clip or description' if status == 'awaiting_reference' else 'Queued content brief')
     return one(job_id)
 
 
@@ -138,6 +149,38 @@ def model_text(system, user):
     return '\n'.join(chunks).strip()
 
 
+def analyze_reference(job):
+    notes = job['reference_notes'] or ''
+    filename = job['reference_file']
+    if not filename:
+        return notes or 'No reference clip provided. Develop an original concept.'
+    path = DATA / 'media' / filename
+    frames = []
+    for offset in ('0', '2', '5'):
+        run = subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-ss', offset,
+                              '-i', str(path), '-frames:v', '1', '-vf',
+                              'scale=480:-2', '-f', 'image2pipe', '-vcodec', 'mjpeg', '-'],
+                             capture_output=True, timeout=20)
+        if run.returncode == 0 and run.stdout:
+            frames.append(run.stdout)
+    if not frames:
+        return 'Reference clip was uploaded, but frames could not be extracted. ' + notes
+    if not os.environ.get('OPENAI_API_KEY'):
+        return f'Reference clip uploaded ({len(frames)} sample frames extracted). Visual analysis needs OPENAI_API_KEY. Owner notes: {notes or "[Describe its pacing, camera style and mood.]"}'
+    content = [{'type': 'input_text', 'text':
+                'Analyze only transferable filmmaking techniques in these reference frames: pacing, composition, lighting, color, transitions and mood. Do not copy characters, dialogue, recognizable sets, story or distinctive shots. Owner notes: ' + notes}]
+    content.extend({'type': 'input_image', 'image_url': 'data:image/jpeg;base64,' + base64.b64encode(frame).decode(), 'detail': 'low'} for frame in frames)
+    payload = json.dumps({'model': os.environ.get('OPENAI_MODEL', 'gpt-4.1-mini'),
+                          'input': [{'role': 'user', 'content': content}],
+                          'max_output_tokens': 900}).encode()
+    req = Request('https://api.openai.com/v1/responses', data=payload,
+                  headers={'Authorization': 'Bearer ' + os.environ['OPENAI_API_KEY'], 'Content-Type': 'application/json'})
+    with urlopen(req, timeout=90) as response:
+        result = json.load(response)
+    return '\n'.join(item.get('text', '') for output in result.get('output', [])
+                     for item in output.get('content', []) if item.get('type') == 'output_text').strip()
+
+
 def agent_call(role, instruction, brief, fallback, job_id):
     log(job_id, role, 'Started')
     try:
@@ -151,6 +194,8 @@ def agent_call(role, instruction, brief, fallback, job_id):
 
 
 def build_draft(job):
+    if job['kind'] == 'movie':
+        return build_movie_draft(job)
     topic, angle, jid = job['topic'], job['angle'], job['id']
     brief = f'Clip4U makes original, useful demonstrations of creator tools. Topic: {topic}. Angle: {angle}. Audience: social media creators. Never claim you tested a product without evidence. No fabricated metrics, links, or endorsements.'
     research = agent_call('Researcher', 'Create a concise research checklist and 3 practical questions to verify before filming. State that facts need human verification. Do not claim web access.', brief,
@@ -167,6 +212,30 @@ def build_draft(job):
             'distribution': distribution, 'platforms': PLATFORMS,
             'review_checklist': ['Verify facts and real test results', 'Add creator-owned footage',
                                  'Confirm media/music rights', 'Review all four captions']}
+
+
+def build_movie_draft(job):
+    topic, angle, jid = job['topic'], job['angle'], job['id']
+    log(jid, 'Reference Analyst', 'Analyzing transferable visual techniques from reference')
+    reference = analyze_reference(job)
+    brief = (f'Clip4U is creating a NEW original vertical AI short film. Premise: {topic}. Direction: {angle}. '
+             f'Reference technique notes: {reference}. Use only general filmmaking techniques; invent new characters, setting, plot, dialogue, and shot composition. '
+             'Target 45-60 seconds, 5-6 short scenes, 9:16. No copyrighted characters, famous faces, cloned voices or reference footage in the final export.')
+    story = agent_call('Story Writer', 'Write an original short film with a beginning, turn and satisfying end. Include voiceover or dialogue and six numbered scenes of roughly 8 seconds each. Keep character details consistent.', brief,
+                       f'Title: {topic}\nScene 1: [Establish a new character and setting.]\nScene 2: [Show the character goal.]\nScene 3: [Introduce a visual obstacle.]\nScene 4: [The character makes a choice.]\nScene 5: [Show the consequence.]\nScene 6: [Original ending and closing image.]\nVoiceover: [Write original lines after reviewing reference technique notes.]', jid)
+    prompts = agent_call('Visual Director', 'Create a consistent character and location bible, then six numbered standalone AI video prompts. Each prompt states camera framing, one action, lighting, palette and approximately 8 seconds. All visual content must be original.', brief + '\nStory:\n' + story,
+                         'Character bible: [Name, original appearance, clothes, recurring prop.]\nLocation bible: [Original setting, lighting and palette.]\nScene 1-6 prompts: For each scene, specify the same character bible, camera, action, lighting, palette and 9:16 composition. Replace placeholders after reviewing the story.', jid)
+    edit = agent_call('Editor', 'Write a practical edit and sound plan for six approximately 8-second vertical clips. Include transitions, sound effects, licensed/original music, captions and continuity check. Do not pretend to have rendered clips.', brief + '\nStory:\n' + story + '\nPrompts:\n' + prompts,
+                      'Assembly: generate or film six original scene clips, verify character continuity, assemble in story order, add licensed sound and captions, review timing, export 1080x1920 MP4. No scenes have been rendered yet.', jid)
+    distribution = agent_call('Distributor', 'Write an honest original-film title, four platform captions (YouTube, Facebook, Instagram, TikTok), and an AI-generated-content disclosure where required. Do not claim the film exists until rendered.', brief,
+                              f'Title: {topic} | Original AI Short Film by Clip4U\nYouTube: An original short film from Clip4U. #AIShortFilm\nFacebook: A new original story from Clip4U.\nInstagram: A cinematic original short from Clip4U.\nTikTok: Would you watch a longer version? Original AI short film.\nDisclosure: Created with AI-assisted production tools.', jid)
+    log(jid, 'Reviewer', 'Movie package ready; review originality, scene clips, rights and final edit before export')
+    return {'mode': 'ai' if os.environ.get('OPENAI_API_KEY') else 'starter_templates',
+            'kind': 'movie', 'research': reference, 'script': story, 'scene_prompts': prompts,
+            'edit_plan': edit, 'distribution': distribution, 'platforms': PLATFORMS,
+            'review_checklist': ['Original story and characters', 'No reference footage in final film',
+                                 'Generate and check each scene', 'Licensed sound and disclosure',
+                                 'Approve final edit before publishing']}
 
 
 def process_due():
@@ -196,7 +265,7 @@ def maybe_schedule():
         return
     with connect() as c:
         total = c.execute("SELECT count(*) FROM jobs WHERE source='autopilot'").fetchone()[0]
-    create_job(PILLARS[total % len(PILLARS)], 'Demonstrate with an original test and specific takeaway', source='autopilot')
+    create_job(PILLARS[total % len(PILLARS)], 'An original cinematic story with a complete ending', source='autopilot', reference_notes='Original idea, no external reference')
     set_setting('last_day', day)
 
 
@@ -258,7 +327,8 @@ def jobs():
 
 @app.post('/api/jobs', dependencies=[Depends(require_token)])
 def add_job(payload: NewJob):
-    return create_job(payload.topic.strip(), payload.angle.strip(), payload.due_at)
+    return create_job(payload.topic.strip(), payload.angle.strip(), payload.due_at,
+                      kind=payload.kind, reference_notes=payload.reference_notes.strip())
 
 
 @app.get('/api/jobs/{job_id}', dependencies=[Depends(require_token)])
@@ -290,7 +360,7 @@ def edit_draft(job_id: str, payload: DraftEdit):
     if job['status'] != 'review':
         raise HTTPException(409, 'Only drafts in review can be edited')
     draft = job['draft']
-    draft.update(payload.model_dump())
+    draft.update(payload.model_dump(exclude_none=True))
     draft['edited_by_owner'] = True
     with connect() as c:
         c.execute('UPDATE jobs SET draft=?,updated_at=? WHERE id=?', (json.dumps(draft), now(), job_id))
@@ -349,6 +419,103 @@ async def upload(job_id: str, file: UploadFile = File(...)):
         c.execute('UPDATE jobs SET media=?,updated_at=? WHERE id=?', (path.name, now(), job_id))
     log(job_id, 'Editor', 'Creator video uploaded; ready to cut a vertical clip')
     return {'media': path.name, 'bytes': size}
+
+
+@app.post('/api/jobs/{job_id}/reference', dependencies=[Depends(require_token)])
+async def upload_reference(job_id: str, file: UploadFile = File(...)):
+    job = one(job_id)
+    if job['kind'] != 'movie' or job['status'] != 'awaiting_reference':
+        raise HTTPException(409, 'Reference upload is available only for a waiting movie brief')
+    if (file.content_type or '').split(';')[0] not in ('video/mp4', 'video/quicktime', 'video/webm'):
+        raise HTTPException(415, 'Use an MP4, MOV or WebM reference')
+    path = DATA / 'media' / (job_id + '-reference.mp4')
+    size = 0
+    try:
+        with path.open('wb') as out:
+            while chunk := await file.read(1024 * 1024):
+                size += len(chunk)
+                if size > 80 * 1024 * 1024:
+                    raise HTTPException(413, 'Reference limit is 80 MB')
+                out.write(chunk)
+    except Exception:
+        path.unlink(missing_ok=True)
+        raise
+    with connect() as c:
+        c.execute("UPDATE jobs SET reference_file=?,status='queued',updated_at=? WHERE id=? AND status='awaiting_reference'",
+                  (path.name, now(), job_id))
+    log(job_id, 'Reference Analyst', 'Reference clip received; queued visual-technique analysis')
+    return one(job_id)
+
+
+@app.post('/api/jobs/{job_id}/scene/{scene_number}', dependencies=[Depends(require_token)])
+async def upload_scene(job_id: str, scene_number: int, file: UploadFile = File(...)):
+    job = one(job_id)
+    if job['kind'] != 'movie' or job['status'] not in ('review', 'approved') or not 1 <= scene_number <= 6:
+        raise HTTPException(409, 'Upload scenes 1 to 6 after the movie package is drafted')
+    if (file.content_type or '').split(';')[0] not in ('video/mp4', 'video/quicktime', 'video/webm'):
+        raise HTTPException(415, 'Use an MP4, MOV or WebM scene')
+    path = DATA / 'media' / f'{job_id}-scene-{scene_number}.mp4'
+    size = 0
+    try:
+        with path.open('wb') as out:
+            while chunk := await file.read(1024 * 1024):
+                size += len(chunk)
+                if size > 40 * 1024 * 1024:
+                    raise HTTPException(413, 'Scene limit is 40 MB')
+                out.write(chunk)
+    except Exception:
+        path.unlink(missing_ok=True)
+        raise
+    log(job_id, 'Editor', f'Scene {scene_number} uploaded for assembly')
+    return {'scene_number': scene_number, 'bytes': size}
+
+
+@app.post('/api/jobs/{job_id}/assemble', dependencies=[Depends(require_token)])
+def assemble(job_id: str):
+    job = one(job_id)
+    if job['kind'] != 'movie' or job['status'] != 'approved':
+        raise HTTPException(409, 'Approve the movie package before assembly')
+    sources = [DATA / 'media' / f'{job_id}-scene-{i}.mp4' for i in range(1, 7)]
+    count = sum(p.is_file() for p in sources)
+    if count < 2 or not all(p.is_file() for p in sources[:count]):
+        raise HTTPException(409, 'Upload at least two consecutively numbered scenes')
+    normalized = []
+    for i, source in enumerate(sources[:count], 1):
+        output = DATA / 'media' / f'{job_id}-normalized-{i}.mp4'
+        command = ['ffmpeg', '-nostdin', '-hide_banner', '-loglevel', 'error', '-y', '-i', str(source),
+                   '-t', '20', '-vf', 'scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2,fps=24,format=yuv420p',
+                   '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '24', str(output)]
+        try:
+            run = subprocess.run(command, capture_output=True, text=True, timeout=180)
+        except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+            raise HTTPException(500, 'Scene processing failed: ' + str(exc)) from exc
+        if run.returncode or not output.is_file() or output.stat().st_size == 0:
+            raise HTTPException(422, f'Scene {i} could not be processed: ' + run.stderr[:200])
+        normalized.append(output)
+    playlist = DATA / 'media' / f'{job_id}-playlist.txt'
+    playlist.write_text(''.join(f"file '{p.name}'\n" for p in normalized))
+    final = DATA / 'media' / f'{job_id}-movie.mp4'
+    try:
+        run = subprocess.run(['ffmpeg', '-nostdin', '-hide_banner', '-loglevel', 'error', '-y',
+                              '-f', 'concat', '-safe', '0', '-i', str(playlist), '-c', 'copy', '-movflags', '+faststart', str(final)],
+                             capture_output=True, text=True, timeout=180)
+    finally:
+        playlist.unlink(missing_ok=True)
+        for p in normalized:
+            p.unlink(missing_ok=True)
+    if run.returncode or not final.is_file() or final.stat().st_size == 0:
+        raise HTTPException(422, 'Movie assembly failed: ' + run.stderr[:200])
+    log(job_id, 'Editor', f'Assembled {count} original scenes into a silent 9:16 review cut')
+    return {'scenes': count, 'download': f'/api/jobs/{job_id}/movie', 'audio': 'silent review cut; add licensed sound before publishing'}
+
+
+@app.get('/api/jobs/{job_id}/movie', dependencies=[Depends(require_token)])
+def movie(job_id: str):
+    one(job_id)
+    path = DATA / 'media' / f'{job_id}-movie.mp4'
+    if not path.is_file():
+        raise HTTPException(404, 'Assemble a movie first')
+    return FileResponse(path, media_type='video/mp4', filename='Clip4U-original-movie.mp4')
 
 
 @app.post('/api/jobs/{job_id}/clip', dependencies=[Depends(require_token)])
