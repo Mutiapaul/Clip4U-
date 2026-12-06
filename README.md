@@ -1,12 +1,10 @@
-# Clip4U Movie Studio — first working version
+# Clip4U Community Content Studio
 
-The dashboard now starts original AI movie projects. See `MOVIE.md` for reference analysis, story and scene prompts, scene upload, and silent review-cut assembly.
+Clip4U now starts with original practical posts for Filipino creators and small businesses. Four ready topics include a hook, three actionable steps, an example, a specific audience question, and captions for YouTube, Facebook, Instagram and TikTok. The dashboard renders a 25-second silent vertical text-card preview with FFmpeg on its existing CPU host. This preview does not call a paid video API. Add your own demonstration, voice or licensed audio and review it before publishing.
 
-For managed Railway hosting, follow `RAILWAY.md`. For your own Coolify server, follow `COOLIFY.md` and deploy using `compose.coolify.yaml`.
+Open the [live studio](https://clip4u-studio-production.up.railway.app/) and connect with the existing admin token. Click **Make first post**, wait for **review**, then **Render preview**, **Watch**, and **Download MP4**. Daily community ideas can be enabled from the schedule panel. The first four topics rotate; they are curated drafts, not evidence of tested tools or automatic trend research.
 
-An always-on production studio for Clip4U, with a coordinator and specialist movie roles: Reference Analyst, Story Writer, Visual Director, Editor, Distributor and Reviewer. It queues movie briefs, prepares original stories and scene prompts, drafts platform captions, assembles uploaded scene clips into a silent review cut, and exports an approved production package. The activity log shows each role's work.
-
-**Current boundary:** This version does not post to social accounts or generate finished video footage from text. The assembled review cut comes from original clips you upload. Without an OpenAI API key, it creates clearly labeled starter templates rather than AI-written stories or visual reference analysis. Add licensed sound in a video editor before publishing.
+Existing movie projects remain in storage, but they are no longer the primary dashboard flow. The legacy movie generation endpoint remains disabled unless a paid provider key and explicit budget are configured. Publishing to social platforms is manual.
 
 ## Quick start with Docker
 
