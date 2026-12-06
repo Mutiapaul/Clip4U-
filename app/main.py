@@ -16,6 +16,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from app.power_fantasy import TITLE as PILOT_TITLE, pilot_package
+from app import video_provider
 
 BASE = Path(__file__).resolve().parent.parent
 DATA = Path(os.environ.get('CLIP4U_DATA_DIR', str(BASE / 'data')))
@@ -55,6 +56,11 @@ def initialize():
           message TEXT NOT NULL, created_at TEXT NOT NULL
         );
         CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS generation_scenes (
+          job_id TEXT NOT NULL, number INTEGER NOT NULL, status TEXT NOT NULL,
+          request_id TEXT, status_url TEXT, response_url TEXT, duration INTEGER NOT NULL,
+          prompt TEXT NOT NULL, error TEXT, PRIMARY KEY(job_id, number)
+        );
         ''')
         c.execute("INSERT OR IGNORE INTO settings VALUES ('autopilot', 'false')")
         c.execute("INSERT OR IGNORE INTO settings VALUES ('daily_hour_utc', '2')")
@@ -282,11 +288,61 @@ def maybe_schedule():
     set_setting('last_day', day)
 
 
+def process_generation():
+    with connect() as c:
+        row = c.execute("SELECT g.* FROM generation_scenes g JOIN jobs j ON j.id=g.job_id WHERE j.status='generating' AND g.status IN ('submitted','pending') ORDER BY j.created_at,g.number LIMIT 1").fetchone()
+        if not row:
+            return
+        scene = dict(row)
+        jid, n = scene['job_id'], scene['number']
+        if scene['status'] == 'pending':
+            # A crash after submission but before the request ID is saved must never charge twice.
+            c.execute("UPDATE generation_scenes SET status='submitting' WHERE job_id=? AND number=? AND status='pending'", (jid, n))
+    try:
+        if scene['status'] == 'pending':
+            result = video_provider.submit(scene)
+            if not result.get('request_id') or not result.get('status_url') or not result.get('response_url'):
+                raise ValueError('Provider did not return tracking URLs; do not resubmit automatically')
+            with connect() as c:
+                c.execute("UPDATE generation_scenes SET status='submitted',request_id=?,status_url=?,response_url=? WHERE job_id=? AND number=?",
+                          (result['request_id'], result['status_url'], result['response_url'], jid, n))
+            log(jid, 'Video Generator', f'Scene {n} submitted to paid video provider')
+            return
+        status = video_provider.queue_json(scene['status_url'])
+        if status.get('status') != 'COMPLETED':
+            return
+        if status.get('error'):
+            raise ValueError(str(status['error'])[:200])
+        result = video_provider.queue_json(scene['response_url'])
+        url = result['video']['url']
+        path = DATA / 'media' / f'{jid}-scene-{n}.mp4'
+        try:
+            video_provider.save_video(url, path)
+        except Exception:
+            path.unlink(missing_ok=True)
+            raise
+        with connect() as c:
+            c.execute("UPDATE generation_scenes SET status='done' WHERE job_id=? AND number=?", (jid, n))
+            remaining = c.execute("SELECT count(*) FROM generation_scenes WHERE job_id=? AND status!='done'", (jid,)).fetchone()[0]
+        log(jid, 'Video Generator', f'Scene {n} generated and stored; {remaining} remaining')
+        if remaining == 0:
+            assemble(jid, generated=True)
+            with connect() as c:
+                c.execute("UPDATE jobs SET status='video_review',updated_at=? WHERE id=?", (now(), jid))
+            log(jid, 'Editor', 'Generated review video ready for owner evaluation')
+    except Exception as exc:
+        with connect() as c:
+            c.execute("UPDATE jobs SET status='generation_failed',error=?,updated_at=? WHERE id=?", (str(exc)[:500], now(), jid))
+            c.execute("UPDATE generation_scenes SET status='failed',error=? WHERE job_id=? AND number=?", (str(exc)[:300], jid, n))
+        log(jid, 'Video Generator', f'Scene {n} stopped; no automatic paid retry')
+
+
 async def worker():
     while True:
         try:
             await asyncio.to_thread(maybe_schedule)
             await asyncio.to_thread(process_due)
+            await asyncio.to_thread(process_generation)
         except Exception as exc:
             log(None, 'Coordinator', 'Worker error: ' + str(exc)[:180])
         await asyncio.sleep(4)
@@ -298,6 +354,7 @@ async def lifespan(app):
     # One worker process only; compose starts a single uvicorn worker.
     with connect() as c:
         c.execute("UPDATE jobs SET status='queued' WHERE status='working'")
+        c.execute("UPDATE jobs SET status='generation_failed',error='Submission was interrupted; inspect provider billing before retrying' WHERE status='generating' AND id IN (SELECT job_id FROM generation_scenes WHERE status='submitting')")
     task = asyncio.create_task(worker())
     yield
     task.cancel()
@@ -328,6 +385,7 @@ def status():
     with connect() as c:
         counts = {r['status']: r['n'] for r in c.execute('SELECT status,count(*) n FROM jobs GROUP BY status')}
     return {'counts': counts, 'autopilot': settings(), 'ai_connected': bool(os.environ.get('OPENAI_API_KEY')),
+            'video_connected': bool(os.environ.get('FAL_KEY')),
             'publishing': 'manual export after approval', 'platforms': PLATFORMS}
 
 
@@ -359,12 +417,37 @@ def events(job_id: str):
 @app.post('/api/jobs/{job_id}/approve', dependencies=[Depends(require_token)])
 def approve(job_id: str):
     job = one(job_id)
-    if job['status'] != 'review':
-        raise HTTPException(409, 'Job must be in review')
+    if job['status'] not in ('review', 'video_review'):
+        raise HTTPException(409, 'Job must be in draft or video review')
     with connect() as c:
         c.execute("UPDATE jobs SET status='approved',approved_at=?,updated_at=? WHERE id=?", (now(), now(), job_id))
     log(job_id, 'Coordinator', 'Human approved export; no platform post was sent')
     return one(job_id)
+
+
+@app.post('/api/jobs/{job_id}/generate', dependencies=[Depends(require_token)])
+def generate(job_id: str):
+    job = one(job_id)
+    if job['kind'] != 'movie' or job['status'] != 'review' or job['draft']['mode'] != 'curated_pilot':
+        raise HTTPException(409, 'Only a pilot package in review can start paid generation')
+    if not os.environ.get('FAL_KEY'):
+        raise HTTPException(503, 'Video provider is not connected: set FAL_KEY on the Railway service')
+    try:
+        scenes = video_provider.scenes(job['draft'])
+        estimate = round(sum(s['duration'] for s in scenes) * video_provider.PRICE_PER_SECOND_USD, 2)
+        cap = float(os.environ.get('CLIP4U_MAX_VIDEO_COST_USD', '0'))
+    except (ValueError, KeyError) as exc:
+        raise HTTPException(422, str(exc)) from exc
+    if cap < estimate:
+        raise HTTPException(409, f'Generation budget must be at least ${estimate:.2f}; set CLIP4U_MAX_VIDEO_COST_USD after reviewing charges')
+    with connect() as c:
+        changed = c.execute("UPDATE jobs SET status='generating',updated_at=? WHERE id=? AND status='review'", (now(), job_id))
+        if changed.rowcount != 1:
+            raise HTTPException(409, 'Generation already started')
+        c.executemany("INSERT INTO generation_scenes(job_id,number,status,duration,prompt) VALUES(?,?,'pending',?,?)",
+                      [(job_id, s['number'], s['duration'], s['prompt']) for s in scenes])
+    log(job_id, 'Coordinator', f'Started one paid production run: {len(scenes)} scenes, estimated ${estimate:.2f} before retries')
+    return {'scenes': len(scenes), 'estimated_usd': estimate, 'status': 'generating'}
 
 
 @app.put('/api/jobs/{job_id}/draft', dependencies=[Depends(require_token)])
@@ -484,9 +567,9 @@ async def upload_scene(job_id: str, scene_number: int, file: UploadFile = File(.
 
 
 @app.post('/api/jobs/{job_id}/assemble', dependencies=[Depends(require_token)])
-def assemble(job_id: str):
+def assemble(job_id: str, generated: bool = False):
     job = one(job_id)
-    if job['kind'] != 'movie' or job['status'] != 'approved':
+    if job['kind'] != 'movie' or job['status'] != ('generating' if generated else 'approved'):
         raise HTTPException(409, 'Approve the movie package before assembly')
     sources = [DATA / 'media' / f'{job_id}-scene-{i}.mp4' for i in range(1, 13)]
     count = sum(p.is_file() for p in sources)
@@ -497,7 +580,12 @@ def assemble(job_id: str):
         output = DATA / 'media' / f'{job_id}-normalized-{i}.mp4'
         command = ['ffmpeg', '-nostdin', '-hide_banner', '-loglevel', 'error', '-y', '-i', str(source),
                    '-t', '20', '-vf', 'scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2,fps=24,format=yuv420p',
-                   '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '24', str(output)]
+                   '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '24']
+        if generated:
+            command += ['-map', '0:v:0', '-map', '0:a:0', '-c:a', 'aac', '-ar', '48000', '-ac', '2']
+        else:
+            command += ['-an']
+        command.append(str(output))
         try:
             run = subprocess.run(command, capture_output=True, text=True, timeout=180)
         except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
@@ -518,8 +606,9 @@ def assemble(job_id: str):
             p.unlink(missing_ok=True)
     if run.returncode or not final.is_file() or final.stat().st_size == 0:
         raise HTTPException(422, 'Movie assembly failed: ' + run.stderr[:200])
-    log(job_id, 'Editor', f'Assembled {count} original scenes into a silent 9:16 review cut')
-    return {'scenes': count, 'download': f'/api/jobs/{job_id}/movie', 'audio': 'silent review cut; add licensed sound before publishing'}
+    log(job_id, 'Editor', f'Assembled {count} original scenes into a 9:16 review cut')
+    return {'scenes': count, 'download': f'/api/jobs/{job_id}/movie',
+            'audio': 'provider-generated audio; owner must review voices, sound and rights' if generated else 'silent review cut; add licensed sound before publishing'}
 
 
 @app.get('/api/jobs/{job_id}/movie', dependencies=[Depends(require_token)])
