@@ -51,6 +51,7 @@ def continuity():
 
 
 def render(root,pace,output):
+    root.mkdir(parents=True,exist_ok=True)
     raw=root/(pace+'-raw.mp4'); pcm=root/'original-idea-sound.pcm'
     if not pcm.exists():make_soundbed(pcm)
     env=os.environ.copy();env['CLIP4U_PACE']=pace
