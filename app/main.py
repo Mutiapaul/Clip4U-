@@ -73,6 +73,9 @@ def initialize():
         # Kick off one bounded, free CPU revision run after first deployment.
         c.execute("INSERT OR IGNORE INTO production_runs(id,status,created_at,updated_at) VALUES(?,?,?,?)",
                   ('idea-pilot-v1','queued',now(),now()))
+        run_columns = {r['name'] for r in c.execute('PRAGMA table_info(production_runs)')}
+        if 'reference_file' not in run_columns:
+            c.execute('ALTER TABLE production_runs ADD COLUMN reference_file TEXT')
         columns = {r['name'] for r in c.execute('PRAGMA table_info(jobs)')}
         for name, definition in [('kind', "TEXT NOT NULL DEFAULT 'creator'"),
                                  ('reference_notes', "TEXT NOT NULL DEFAULT ''"),
@@ -354,13 +357,15 @@ def process_generation():
 
 def process_production():
     with connect() as c:
-        row=c.execute("SELECT id FROM production_runs WHERE status='queued' ORDER BY created_at LIMIT 1").fetchone()
+        row=c.execute("SELECT id,reference_file FROM production_runs WHERE status='queued' ORDER BY created_at LIMIT 1").fetchone()
         if not row:return
         rid=row['id']
         changed=c.execute("UPDATE production_runs SET status='rendering',updated_at=? WHERE id=? AND status='queued'",(now(),rid))
         if changed.rowcount!=1:return
     try:
-        report=revise_pilot(DATA/'production'/rid,max_passes=3)
+        reference=DATA/'media'/row['reference_file'] if row['reference_file'] else None
+        if reference and not reference.is_file():raise FileNotFoundError('Uploaded reference was not available in this deployment')
+        report=revise_pilot(DATA/'production'/rid,reference=reference,max_passes=3)
         status='creative_review' if report['mechanical_pass'] else 'needs_revision'
         with connect() as c:
             c.execute('UPDATE production_runs SET status=?,report=?,updated_at=? WHERE id=?',
@@ -435,6 +440,31 @@ def start_revision():
         c.execute('INSERT INTO production_runs(id,status,created_at,updated_at) VALUES(?,?,?,?)',
                   (rid,'queued',now(),now()))
     return {'id':rid,'status':'queued'}
+
+
+@app.post('/api/production/reference', dependencies=[Depends(require_token)])
+async def revise_with_reference(file: UploadFile = File(...)):
+    if (file.content_type or '').split(';')[0] not in ('video/mp4','video/quicktime','video/webm'):
+        raise HTTPException(415,'Upload MP4, MOV or WebM')
+    with connect() as c:
+        active=c.execute("SELECT id,status FROM production_runs WHERE status IN ('queued','rendering') LIMIT 1").fetchone()
+    if active:raise HTTPException(409,'Wait for the current revision to finish')
+    rid=uuid.uuid4().hex
+    name=f'{rid}-reference.mp4';path=DATA/'media'/name;size=0
+    try:
+        with path.open('wb') as output:
+            while chunk:=await file.read(1024*1024):
+                size+=len(chunk)
+                if size>80*1024*1024:raise HTTPException(413,'Reference limit is 80 MB')
+                output.write(chunk)
+        with connect() as c:
+            c.execute('INSERT INTO production_runs(id,status,created_at,updated_at,reference_file) VALUES(?,?,?,?,?)',
+                      (rid,'queued',now(),now(),name))
+    except Exception:
+        path.unlink(missing_ok=True)
+        raise
+    return {'id':rid,'status':'queued','bytes':size,
+            'note':'Measures visual profile and renders the existing pilot; new style direction still needs an artist or code changes'}
 
 
 @app.get('/api/production/latest', dependencies=[Depends(require_token)])

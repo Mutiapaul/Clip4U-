@@ -1,0 +1,18 @@
+{
+  "source": "User-supplied 39.24-second vertical educational cartoon reference; measurements only, no footage or audio embedded",
+  "measured": {
+    "mean_rgb": [75.8, 61.4, 54.4],
+    "mean_temporal_difference": 24.2,
+    "dark_fraction": 0.56,
+    "motion_rate": 1.0
+  },
+  "editorial_observations": [
+    "Warm dim workshop, overhead bulb and strong pool of light",
+    "Alternating full-body, medium, face, hand and falling-object shots",
+    "Short bold white spoken-word captions in the lower third",
+    "Visible anticipation, ball-drop payoff, reaction and explanatory cutaways",
+    "Dimensional illustrated character and props with soft shadows",
+    "Changes of location and scale around 3, 4, 10.5, 12.5, 18.5, 21, 24, 28.5, 31.5 and 36.5 seconds"
+  ],
+  "creative_limit": "Numeric frame features cannot certify comparable animation, acting, storytelling or rights. Human review remains required."
+}

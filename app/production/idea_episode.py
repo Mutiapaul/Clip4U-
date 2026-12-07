@@ -22,18 +22,26 @@ def mouth(cues,t):
  return next((x['shape'] for x in cues if x['startMs']<=ms<x['endMs']),'X')
 
 def workshop(d,t):
- d.rectangle((0,0,W,H),fill='#203634')
+ d.rectangle((0,0,W,H),fill='#17201f')
  for y in range(0,673):
-  k=y/673;d.line((0,y,W,y),fill=(int(22+13*k),int(35+14*k),int(36+12*k)))
- d.rectangle((0,510,W,680),fill='#20332f')
+  k=y/673;d.line((0,y,W,y),fill=(int(15+13*k),int(20+16*k),int(19+14*k)))
+ d.rectangle((0,510,W,680),fill='#1c2826')
  for y in (518,582,642):d.line((0,y,W,y),fill='#3d5147',width=3)
- d.polygon([(0,673),(W,673),(W,H),(0,H)],fill='#624a3a')
+ d.polygon([(0,673),(W,673),(W,H),(0,H)],fill='#47352b')
  for y in range(710,H,61):d.line((0,y,W,y),fill='#7e5a40',width=3)
  d.ellipse((-75,700,615,1030),fill='#573b2d',outline='#c79861',width=18)
  d.ellipse((13,739,527,970),outline='#e6b678',width=15)
+ d.ellipse((60,775,485,954),outline='#bd8553',width=6)
+ # Warm overhead cone, the main light source in the reference's stage-like setup.
+ d.polygon([(264,151),(213,151),(-70,790),(610,790),(320,151)],fill='#3f3727')
+ d.ellipse((-60,705,605,1010),outline='#e0ad6b',width=5)
+ for x,y in ((40,270),(95,375),(464,326),(410,198),(330,580)):
+  a=2+int(abs(math.sin(t*.8+x))*2)
+  d.ellipse((x-a,y-a,x+a,y+a),fill='#a89b79')
  d.line((270,0,270,108),fill='#363431',width=5)
- d.ellipse((243,100,297,170),fill='#fce3a7')
- d.ellipse((256,114,284,149),fill='#fff2cc')
+ d.ellipse((225,84,315,190),fill='#735e38')
+ d.ellipse((239,99,301,173),fill='#fce3a7')
+ d.ellipse((255,113,285,150),fill='#fff4ce')
  for x in (50,490):
   d.ellipse((x-10,524,x+10,548),fill='#e6aa59')
   d.line((x,548,x-25,663),fill='#836249',width=4)
@@ -56,19 +64,23 @@ def inventor(d,x=270,y=734,t=0,pose='sit',face='thinking',shape='X'):
   d.line((x-45,y-60,x-75,y+3),fill='#282632',width=15);d.line((x+42,y-60,x+70,y+3),fill='#282632',width=15)
  else:
   d.line((x-24,y-66,x-34,y+4),fill='#272632',width=14);d.line((x+20,y-66,x+39,y+4),fill='#272632',width=14)
- d.rounded_rectangle((x-48,y-239+bob,x+51,y-65+bob),radius=42,fill='#466c88',outline='#192a32',width=6)
+ d.rounded_rectangle((x-48,y-239+bob,x+51,y-65+bob),radius=42,fill='#345878',outline='#271c1b',width=9)
+ d.rounded_rectangle((x-34,y-225+bob,x-18,y-86+bob),radius=8,fill='#426889')
  hy=y-297+bob
- d.ellipse((x-72,hy-68,x+72,hy+66),fill='#f0d3b4',outline='#3c2928',width=8)
- d.pieslice((x-76,hy-77,x+76,hy+28),180,355,fill='#34272a')
+ d.ellipse((x-77,hy-75,x+77,hy+73),fill='#392820')
+ d.ellipse((x-69,hy-65,x+69,hy+65),fill='#f0d6bb',outline='#654633',width=3)
+ d.pieslice((x-74,hy-78,x+74,hy+20),178,351,fill='#463024')
+ d.arc((x-73,hy-76,x+73,hy+10),181,348,fill='#866043',width=3)
  for dx in (-28,28):
-  if face=='sleep':d.arc((x+dx-15,hy-6,x+dx+15,hy+12),190,340,fill='#453035',width=5)
+  if face=='sleep':d.arc((x+dx-15,hy-6,x+dx+15,hy+12),185,350,fill='#453035',width=5)
   else:
-   d.ellipse((x+dx-11,hy-5,x+dx+11,hy+12),fill='#fdf8e7')
-   d.ellipse((x+dx-3,hy-1,x+dx+4,hy+9),fill='#302730')
-  d.line((x+dx-15,hy-18,x+dx+14,hy-22 if face=='thinking' else hy-18),fill='#3c292a',width=5)
+   d.ellipse((x+dx-12,hy-5,x+dx+12,hy+12),fill='#fff5e4')
+   d.ellipse((x+dx-4,hy-3,x+dx+5,hy+9),fill='#302730')
+  d.line((x+dx-18,hy-20,x+dx+16,hy-25 if face=='thinking' else hy-18),fill='#3c292a',width=7)
  if shape not in ('X','A') or face=='surprised':d.ellipse((x-10,hy+29,x+10,hy+47),fill='#6b3b41')
  elif face=='thinking':d.line((x-12,hy+35,x+13,hy+35),fill='#6b3b41',width=3)
  else:d.arc((x-13,hy+28,x+13,hy+44),10,170,fill='#6b3b41',width=4)
+ d.arc((x-59,hy-50,x+59,hy+58),20,98,fill='#fff3dc',width=2)
  # Coherent arm movement: released right hand drops when sleep takes over.
  left=(x-90,y-176);right=(x+94,y-173)
  if pose=='write':left=(x-104,y-97);right=(x+100,y-110)
@@ -106,12 +118,15 @@ def frame(t,spoken):
  elif scene==3:
   inventor(d,270,761,t,pose='sit',face='sleep')
   plate(d,427,760);ball(d,367,lerp(570,620,ease(u/5)))
-  # A transparent thought cloud with only original symbolic ideas.
+  # Translucent cutaway: the moment between waking and sleep.
+  d.ellipse((135,205,405,443),fill='#174d67',outline='#86c4d5',width=5)
+  d.ellipse((174,236,366,412),fill='#44739a',outline='#b8d8de',width=3)
+  d.arc((214,278,326,370),195,335,fill='#e9b9ad',width=15)
+  d.ellipse((249,292,290,347),fill='#cc8995')
   for i in range(7):
-   x=90+i*60;y=310+int(26*math.sin(t*3+i))
-   d.ellipse((x-15,y-15,x+15,y+15),fill='#5ca8b7',outline='#d3e7c8',width=3)
-   if i:d.line((x-55,y+20,x-17,y),fill='#bcd989',width=3)
-  txt(d,(267,258),'BETWEEN AWAKE & ASLEEP',16,'#ecdeb4')
+   x=88+i*60;y=488+int(22*math.sin(t*3+i))
+   d.ellipse((x-9,y-9,x+9,y+9),fill='#7db5bd',outline='#d3e7c8',width=2)
+   if i:d.line((x-55,y+13,x-12,y),fill='#bcd989',width=3)
  elif scene==4:
   plate(d,427,760);plate(d,115,760)
   inventor(d,268,746,t,pose='jolt' if u>2 else 'sit',face='surprised' if u>2 else 'sleep')
@@ -126,44 +141,73 @@ def frame(t,spoken):
   if u>1:d.line((190,660,lerp(205,350,ease((u-1)/2)),660),fill='#3e7a87',width=4)
   txt(d,(270,343),'WRITE IT DOWN',19,'#f3d9aa')
  elif scene==6:
-  d.rectangle((66,218,474,657),fill='#152e3d',outline='#a2baac',width=5)
-  for j,(name,color) in enumerate([('AWAKE','#8db9a7'),('SLEEP ONSET','#e5bd73'),('DEEP SLEEP','#527594')]):
-   y=280+j*117;d.rectangle((93,y,447,y+95),fill=color)
-   txt(d,(270,y+34),name,18,'#14242d')
-   if j==1:
-    x=lerp(130,417,ease((u%2)/2));d.ellipse((x-12,y+57,x+12,y+81),fill='#304d5a')
-  txt(d,(270,708),'A RESEARCHED CREATIVE MOMENT',16,'#f8e2bb')
+  for y in range(140,820):
+   k=(y-140)/680;d.line((30,y,510,y),fill=(int(13+25*k),int(51+26*k),int(68+39*k)))
+  d.line((68,147,68,814),fill='#a2cbd2',width=3)
+  for j,(name,yy) in enumerate([('AWAKE',250),('SLEEP ONSET',465),('DEEP SLEEP',680)]):
+   d.line((56,yy,480,yy),fill='#7995a2',width=2)
+   txt(d,(154,yy-25),name,18,'#e5e0cb')
+  for i in range(43):
+   x=85+i*9; y=290+int(28*math.sin(i*.59+t*1.4)*(1+i/100))
+   d.ellipse((x-3,y-3,x+3,y+3),fill='#8bd1dc')
+  for i in range(27):
+   x=95+i*14;y=505+int(19*math.sin(i*.36+t*.6))
+   d.ellipse((x-3,y-3,x+3,y+3),fill='#ecba86')
+  d.ellipse((220,430,298,511),fill='#f0d6bb',outline='#342928',width=6)
+  d.rounded_rectangle((229,505,289,610),radius=18,fill='#345878',outline='#342928',width=5)
  else:
   inventor(d,250,751,t,pose='write',face='thinking')
   d.ellipse((385,356,468,462),fill='#fff0ab',outline='#c69b59',width=6)
   d.line((426,455,426,487),fill='#d5ac65',width=8)
   for i in range(4):d.line((420+i*5,492,420+i*5,504),fill='#d5ac65',width=3)
   d.rectangle((102,696,374,727),fill='#eeddb7')
-  txt(d,(270,300),'CATCH THE IDEA',22,'#f6dfaf')
- # Shot changes with an emotional hold around the falling ball.
+  # His sketch joins unrelated ideas; an original visual payoff.
+  for k,(x,y,label) in enumerate(((96,218,'WHEEL'),(349,246,'MAGNET'),(155,390,'CART'))):
+   d.rectangle((x,y,x+105,y+72),fill='#e4c799',outline='#8c6545',width=3)
+   txt(d,(x+52,y+35),label,14,'#342b28')
+  d.line((195,258,348,280),fill='#bc7850',width=4)
+  d.line((396,321,231,400),fill='#bc7850',width=4)
+ # Each scene uses close-ups and a motivated pan instead of one repeating wide shot.
  pace=os.environ.get('CLIP4U_PACE','fast')
- interval={'measured':3.2,'fast':1.8,'rapid':1.25}.get(pace,1.8)
- shot=int(u/interval)%3;zoom=(1,1.19,1.37)[shot]
- if scene in (3,4):zoom=min(zoom,1.22)
+ interval={'measured':2.7,'fast':1.55,'rapid':1.1}.get(pace,1.55)
+ shot=int(u/interval)%3;zoom=(1.14,1.58,2.05)[shot]
+ focal={0:((260,470),(264,450),(280,650)),1:((270,470),(270,455),(270,680)),
+        2:((270,505),(364,584),(426,744)),3:((270,395),(265,328),(270,450)),
+        4:((355,641),(414,742),(270,452)),5:((260,595),(276,432),(279,663)),
+        6:((265,465),(260,478),(265,535)),7:((270,455),(265,348),(250,495))}[scene]
+ cx,cy=focal[shot]
+ if scene==4 and u<1.7:cx,cy=365,650
  if zoom>1:
-  cw=W/zoom;ch=H/zoom;cx=270+(20 if scene in (2,4) else 0);cy=535
+  cw=W/zoom;ch=H/zoom
   l=max(0,min(W-cw,cx-cw/2));top=max(0,min(H-ch,cy-ch/2))
   im=im.crop((int(l),int(top),int(l+cw),int(top+ch))).resize((W,H),Image.Resampling.BICUBIC)
- # Rounded lighting, captions and brand on separate layer.
+ # Film grain, soft lamp bloom, vignette and short animated subtitles.
+ if not hasattr(frame,'grain'):
+  import random
+  rng=random.Random(104)
+  noise=Image.new('RGBA',(W,H),(0,0,0,0));nd=ImageDraw.Draw(noise)
+  for _ in range(2400):
+   x=rng.randrange(W);y=rng.randrange(H);nd.point((x,y),fill=(243,220,179,rng.randrange(5,23)))
+  frame.grain=noise
+ im=Image.alpha_composite(im.convert('RGBA'),frame.grain)
+ im=im.convert('RGB')
  if not hasattr(frame,'vignette'):
-  m=Image.new('L',(W,H),80);q=ImageDraw.Draw(m);q.ellipse((-130,-190,W+130,H+160),fill=245);frame.vignette=m.filter(ImageFilter.GaussianBlur(82))
+  m=Image.new('L',(W,H),48);q=ImageDraw.Draw(m);q.ellipse((-210,-240,W+210,H+180),fill=255);frame.vignette=m.filter(ImageFilter.GaussianBlur(130))
  im=Image.composite(im,Image.new('RGB',(W,H),'#100e18'),frame.vignette);d=ImageDraw.Draw(im)
- d.rounded_rectangle((16,16,112,53),radius=10,fill='#10262a',outline='#2cd3b5',width=2);txt(d,(64,35),'Clip4U',16,'#33d6b7')
+ d.rounded_rectangle((16,16,105,50),radius=9,fill='#162629',outline='#4dcaba',width=2);txt(d,(60,33),'Clip4U',15,'#e6e7d6')
  if active:
-  _,who,line,_,_=active
-  words=line.split();max_chars=32;lines=[];cur=''
-  for word in words:
+  _,who,line,cues,at=active
+  # A spoken phrase appears progressively, in the lower third like the reference.
+  words=line.split()
+  duration=next(v[2] for v in spoken if v[0]==active[0]);fraction=max(0,min(1,at/duration))
+  count=max(1,min(len(words),int(fraction*len(words))+1));visible=words[:count]
+  lines=[];cur=''
+  for word in visible:
    test=(cur+' '+word).strip()
-   if len(test)>max_chars:lines.append(cur);cur=word
+   if len(test)>24:lines.append(cur);cur=word
    else:cur=test
   if cur:lines.append(cur)
-  d.rounded_rectangle((18,822,522,912),radius=12,fill='#14232b',outline='#b68a5a',width=2)
-  for i,s in enumerate(lines[:2]):txt(d,(270,850+i*32),s,21)
+  for i,s in enumerate(lines[-2:]):txt(d,(270,762+i*42),s,27,'#ffffff')
  return im
 
 def render(root,dest):
@@ -174,7 +218,7 @@ def render(root,dest):
  for i,(k,at,*_) in enumerate(spoken,1):
   args+=['-i',str(root/'voice'/f'{k}.wav')];delay=int(at*1000);fil.append(f'[{i}:a]adelay={delay}|{delay}[v{i}]');mix.append(f'[v{i}]')
  fil.append(''.join(mix)+f'amix=inputs={len(mix)}:duration=longest:normalize=0,apad=whole_dur=40[aout]')
- cmd=['ffmpeg','-nostdin','-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','pipe:0',*args,'-filter_complex',';'.join(fil),'-map','0:v','-map','[aout]','-vf','fps=24,scale=720:1280','-t','40','-c:v','libx264','-preset','veryfast','-crf','24','-pix_fmt','yuv420p','-c:a','aac','-movflags','+faststart',str(dest)]
+ cmd=['ffmpeg','-nostdin','-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','pipe:0',*args,'-filter_complex',';'.join(fil),'-map','0:v','-map','[aout]','-vf','fps=24,scale=720:1280,colorchannelmixer=rr=1.12:gg=0.90:bb=0.84','-t','40','-c:v','libx264','-preset','veryfast','-crf','24','-pix_fmt','yuv420p','-c:a','aac','-movflags','+faststart',str(dest)]
  p=subprocess.Popen(cmd,stdin=subprocess.PIPE,stderr=subprocess.PIPE)
  try:
   for i in range(DURATION*FPS):

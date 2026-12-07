@@ -16,6 +16,7 @@ from app.production.idea_sound import make as make_soundbed
 
 VOICE_IDS={'n1','n2','n3','n4','n5','h1','n6','n7'}
 PACES=('measured','fast','rapid')
+PROFILE_PATH=Path(__file__).resolve().parent/'reference_profile.json'
 
 
 def run(*cmd,env=None):
@@ -38,6 +39,17 @@ def motion_rate(path):
     if len(frames)<2:return 0.0
     changes=np.abs(frames[1:]-frames[:-1]).mean((1,2))
     return round(float(np.mean(changes>10)),3)
+
+
+def visual_profile(path):
+    p=subprocess.run(['ffmpeg','-v','error','-i',str(path),'-vf',
+                      'fps=2,scale=90:160,format=rgb24','-f','rawvideo','pipe:1'],
+                     capture_output=True,check=True)
+    frames=np.frombuffer(p.stdout,np.uint8).reshape(-1,160,90,3).astype(np.float32)
+    return {'mean_rgb':[round(float(x),1) for x in frames.mean((0,1,2))],
+            'mean_temporal_difference':round(float(np.abs(frames[1:]-frames[:-1]).mean()),1),
+            'dark_fraction':round(float(np.mean(frames.mean(3)<55)),2),
+            'motion_rate':motion_rate(path)}
 
 
 def continuity():
@@ -69,11 +81,9 @@ def render(root,pace,output):
 
 def revise(output_dir, reference=None, max_passes=3):
     root=Path(output_dir);root.mkdir(parents=True,exist_ok=True)
-    target=.65
-    reference_rate=None
-    if reference:
-        reference_rate=motion_rate(reference)
-        target=max(.4,min(.8,reference_rate*.7))
+    reference_visual=visual_profile(reference) if reference else json.loads(PROFILE_PATH.read_text())['measured']
+    reference_rate=reference_visual['motion_rate']
+    target=max(.4,min(.8,reference_rate*.7))
     stable=continuity();attempts=[];chosen=None
     for pace in PACES[:max(1,min(max_passes,3))]:
         candidate=root/(f'pilot-{pace}.mp4')
@@ -82,15 +92,19 @@ def revise(output_dir, reference=None, max_passes=3):
         mechanical=(abs(metadata['duration']-40)<1 and metadata['width']==720 and
                     metadata['height']==1280 and metadata['audio'] and motion>=target and
                     stable['planned_scenes']==8 and stable['voices_complete'] and stable['mouth_cues_complete'])
+        attempt_visual=visual_profile(candidate)
         attempts.append({'pace':pace,'file':str(candidate),'motion_rate':motion,
                          'motion_target':round(target,3),'media':metadata,'mechanical_pass':mechanical,
+                         'visual_profile':attempt_visual,
                          'revision_note':'Increase motivated shot and character movement' if motion<target else 'Check story clarity, visual quality and rights'})
         if chosen and chosen!=candidate:chosen.unlink(missing_ok=True)
         chosen=candidate
         if mechanical:break
-    report={'story':stable,'reference_motion_rate':reference_rate,'attempts':attempts,
+    report={'story':stable,'reference_motion_rate':reference_rate,
+            'reference_profile':reference_visual,'attempts':attempts,
             'chosen':str(chosen),'mechanical_pass':attempts[-1]['mechanical_pass'],
-            'creative_review':'required','publish_ready':False,
+            'creative_review':'required: the reference has dimensional artwork and nuanced character acting that this 2D renderer cannot match automatically',
+            'publish_ready':False,
             'publish_block':'Creative quality cannot be certified by motion/format checks; publishing credentials are not configured.'}
     (root/'review.json').write_text(json.dumps(report,indent=2))
     return report

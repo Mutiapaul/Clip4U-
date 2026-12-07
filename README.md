@@ -41,3 +41,7 @@ The token is required for every API call; the dashboard keeps it only in the cur
 Connect each brand account through its official authorization flow, store credentials encrypted, submit to the platforms' app reviews as needed, and add per-platform upload adapters with delivery logs. In particular, the YouTube channel is `@Clip4ustudios`; the Facebook Page is Clip4U. Instagram requires an eligible professional account for publishing API access. TikTok public posting through the Content Posting API requires its review process. Never share account passwords with this app.
 
 Munder Difflin inspired the named-agent roles and shared activity log. This project is its own small server service; no Munder Difflin code is included.
+# Reference-guided educational pilot (revision 2)
+
+The supplied educational cartoon was inspected at 2 fps for color, darkness, frame changes and shot pacing. `app/production/reference_profile.json` stores those measurements and editorial observations without bundling the source video. `idea_episode.py` now uses alternating wide and close shots, a warm spotlight, face detail, explanatory cutaways and progressive lower-third captions. The free CPU renderer remains stylized 2D; it does not reproduce the source's dimensional character animation. `quality_loop.py` performs at most three measurable render passes and always requires creative review. No social account is connected for automatic posting.
+
