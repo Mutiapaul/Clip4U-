@@ -1,0 +1,140 @@
+{
+ "id": "n7",
+ "speaker": "narrator",
+ "text": "The trick is catching a thought before it disappears.",
+ "audio": "skits/clip4u-sleep-idea/voice/n7.wav",
+ "durationMs": 2552,
+ "words": [
+  {
+   "text": "The",
+   "startMs": 40,
+   "endMs": 216
+  },
+  {
+   "text": "trick",
+   "startMs": 216,
+   "endMs": 391
+  },
+  {
+   "text": "is",
+   "startMs": 391,
+   "endMs": 567
+  },
+  {
+   "text": "catching",
+   "startMs": 567,
+   "endMs": 919
+  },
+  {
+   "text": "a",
+   "startMs": 919,
+   "endMs": 1094
+  },
+  {
+   "text": "thought",
+   "startMs": 1094,
+   "endMs": 1270
+  },
+  {
+   "text": "before",
+   "startMs": 1270,
+   "endMs": 1797
+  },
+  {
+   "text": "it",
+   "startMs": 1797,
+   "endMs": 1973
+  },
+  {
+   "text": "disappears.",
+   "startMs": 1973,
+   "endMs": 2500
+  }
+ ],
+ "mouthCues": [
+  {
+   "startMs": 0,
+   "endMs": 40,
+   "shape": "X"
+  },
+  {
+   "startMs": 40,
+   "endMs": 480,
+   "shape": "B"
+  },
+  {
+   "startMs": 480,
+   "endMs": 760,
+   "shape": "C"
+  },
+  {
+   "startMs": 760,
+   "endMs": 900,
+   "shape": "B"
+  },
+  {
+   "startMs": 900,
+   "endMs": 1040,
+   "shape": "C"
+  },
+  {
+   "startMs": 1040,
+   "endMs": 1180,
+   "shape": "B"
+  },
+  {
+   "startMs": 1180,
+   "endMs": 1250,
+   "shape": "E"
+  },
+  {
+   "startMs": 1250,
+   "endMs": 1320,
+   "shape": "B"
+  },
+  {
+   "startMs": 1320,
+   "endMs": 1400,
+   "shape": "A"
+  },
+  {
+   "startMs": 1400,
+   "endMs": 1540,
+   "shape": "B"
+  },
+  {
+   "startMs": 1540,
+   "endMs": 1610,
+   "shape": "G"
+  },
+  {
+   "startMs": 1610,
+   "endMs": 1680,
+   "shape": "E"
+  },
+  {
+   "startMs": 1680,
+   "endMs": 1960,
+   "shape": "B"
+  },
+  {
+   "startMs": 1960,
+   "endMs": 2040,
+   "shape": "A"
+  },
+  {
+   "startMs": 2040,
+   "endMs": 2510,
+   "shape": "B"
+  },
+  {
+   "startMs": 2510,
+   "endMs": 2550,
+   "shape": "X"
+  }
+ ],
+ "source": {
+  "words": "estimated",
+  "mouth": "rhubarb"
+ }
+}

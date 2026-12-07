@@ -1,0 +1,150 @@
+{
+ "id": "n4",
+ "speaker": "narrator",
+ "text": "As he drifts off, unfinished ideas begin to connect.",
+ "audio": "skits/clip4u-sleep-idea/voice/n4.wav",
+ "durationMs": 3294,
+ "words": [
+  {
+   "text": "As",
+   "startMs": 40,
+   "endMs": 225
+  },
+  {
+   "text": "he",
+   "startMs": 272,
+   "endMs": 457
+  },
+  {
+   "text": "drifts",
+   "startMs": 503,
+   "endMs": 688
+  },
+  {
+   "text": "off,",
+   "startMs": 735,
+   "endMs": 920
+  },
+  {
+   "text": "unfinished",
+   "startMs": 1250,
+   "endMs": 1917
+  },
+  {
+   "text": "ideas",
+   "startMs": 1958,
+   "endMs": 2292
+  },
+  {
+   "text": "begin",
+   "startMs": 2333,
+   "endMs": 2667
+  },
+  {
+   "text": "to",
+   "startMs": 2708,
+   "endMs": 2875
+  },
+  {
+   "text": "connect.",
+   "startMs": 2917,
+   "endMs": 3250
+  }
+ ],
+ "mouthCues": [
+  {
+   "startMs": 0,
+   "endMs": 40,
+   "shape": "X"
+  },
+  {
+   "startMs": 40,
+   "endMs": 120,
+   "shape": "C"
+  },
+  {
+   "startMs": 120,
+   "endMs": 610,
+   "shape": "B"
+  },
+  {
+   "startMs": 610,
+   "endMs": 820,
+   "shape": "E"
+  },
+  {
+   "startMs": 820,
+   "endMs": 960,
+   "shape": "G"
+  },
+  {
+   "startMs": 960,
+   "endMs": 1250,
+   "shape": "X"
+  },
+  {
+   "startMs": 1250,
+   "endMs": 1380,
+   "shape": "B"
+  },
+  {
+   "startMs": 1380,
+   "endMs": 1520,
+   "shape": "G"
+  },
+  {
+   "startMs": 1520,
+   "endMs": 1800,
+   "shape": "B"
+  },
+  {
+   "startMs": 1800,
+   "endMs": 1940,
+   "shape": "C"
+  },
+  {
+   "startMs": 1940,
+   "endMs": 2220,
+   "shape": "B"
+  },
+  {
+   "startMs": 2220,
+   "endMs": 2290,
+   "shape": "C"
+  },
+  {
+   "startMs": 2290,
+   "endMs": 2360,
+   "shape": "B"
+  },
+  {
+   "startMs": 2360,
+   "endMs": 2440,
+   "shape": "A"
+  },
+  {
+   "startMs": 2440,
+   "endMs": 2500,
+   "shape": "B"
+  },
+  {
+   "startMs": 2500,
+   "endMs": 2620,
+   "shape": "C"
+  },
+  {
+   "startMs": 2620,
+   "endMs": 3250,
+   "shape": "B"
+  },
+  {
+   "startMs": 3250,
+   "endMs": 3290,
+   "shape": "X"
+  }
+ ],
+ "source": {
+  "words": "estimated",
+  "mouth": "rhubarb"
+ }
+}

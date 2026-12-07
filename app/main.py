@@ -15,7 +15,7 @@ from fastapi import Depends, FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
-from app.power_fantasy import TITLE as PILOT_TITLE, pilot_package
+from app.educational_pilot import TITLE as PILOT_TITLE, pilot_package
 from app import video_provider, community_content
 from app.production.quality_loop import revise as revise_pilot
 
@@ -72,7 +72,7 @@ def initialize():
         c.execute("INSERT OR IGNORE INTO settings VALUES ('last_day', '')")
         # Kick off one bounded, free CPU revision run after first deployment.
         c.execute("INSERT OR IGNORE INTO production_runs(id,status,created_at,updated_at) VALUES(?,?,?,?)",
-                  ('initial-pilot','queued',now(),now()))
+                  ('idea-pilot-v1','queued',now(),now()))
         columns = {r['name'] for r in c.execute('PRAGMA table_info(jobs)')}
         for name, definition in [('kind', "TEXT NOT NULL DEFAULT 'creator'"),
                                  ('reference_notes', "TEXT NOT NULL DEFAULT ''"),
@@ -247,14 +247,14 @@ def build_draft(job):
 def build_movie_draft(job):
     topic, angle, jid = job['topic'], job['angle'], job['id']
     if topic == PILOT_TITLE and not job['reference_file']:
-        log(jid, 'Story Team', 'Loaded original prewritten power fantasy pilot; reference style still pending')
+        log(jid, 'Story Team', 'Loaded original educational cartoon pilot on the sleep-onset anecdote')
         return pilot_package()
     log(jid, 'Reference Analyst', 'Analyzing transferable visual techniques from reference')
     reference = analyze_reference(job)
-    brief = (f'Clip4U is creating a NEW original vertical AI short film. Premise: {topic}. Direction: {angle}. '
+    brief = (f'Clip4U is creating a NEW original educational cartoon explainer. Premise: {topic}. Direction: {angle}. '
              f'Reference technique notes: {reference}. Use only general filmmaking techniques; invent new characters, setting, plot, dialogue, and shot composition. '
-             'Genre: power fantasy, with a clear progression from threat to spectacular earned power. '
-             'Target 45-60 seconds, 5-6 short scenes, 9:16. No copyrighted characters, famous faces, cloned voices or reference footage in the final export.')
+             'Tell a fact-checked story with a surprising hook, visual explanation and clear takeaway. '
+             'Target 35-45 seconds, eight short scenes, 9:16. No copyrighted characters, famous faces, cloned voices or reference footage in the final export.')
     story = agent_call('Story Writer', 'Write an original short film with a beginning, turn and satisfying end. Include voiceover or dialogue and six numbered scenes of roughly 8 seconds each. Keep character details consistent.', brief,
                        f'Title: {topic}\nScene 1: [Establish a new character and setting.]\nScene 2: [Show the character goal.]\nScene 3: [Introduce a visual obstacle.]\nScene 4: [The character makes a choice.]\nScene 5: [Show the consequence.]\nScene 6: [Original ending and closing image.]\nVoiceover: [Write original lines after reviewing reference technique notes.]', jid)
     prompts = agent_call('Visual Director', 'Create a consistent character and location bible, then six numbered standalone AI video prompts. Each prompt states camera framing, one action, lighting, palette and approximately 8 seconds. All visual content must be original.', brief + '\nStory:\n' + story,
@@ -267,7 +267,7 @@ def build_movie_draft(job):
     return {'mode': 'ai' if os.environ.get('OPENAI_API_KEY') else 'starter_templates',
             'kind': 'movie', 'research': reference, 'script': story, 'scene_prompts': prompts,
             'edit_plan': edit, 'distribution': distribution, 'platforms': PLATFORMS,
-            'review_checklist': ['Original story and characters', 'No reference footage in final film',
+            'review_checklist': ['Original researched story and characters', 'No reference footage in final film',
                                  'Generate and check each scene', 'Licensed sound and disclosure',
                                  'Approve final edit before publishing']}
 
@@ -495,27 +495,8 @@ def approve(job_id: str):
 
 @app.post('/api/jobs/{job_id}/generate', dependencies=[Depends(require_token)])
 def generate(job_id: str):
-    job = one(job_id)
-    if job['kind'] != 'movie' or job['status'] != 'review' or job['draft']['mode'] != 'curated_pilot':
-        raise HTTPException(409, 'Only a pilot package in review can start paid generation')
-    if not os.environ.get('FAL_KEY'):
-        raise HTTPException(503, 'Video provider is not connected: set FAL_KEY on the Railway service')
-    try:
-        scenes = video_provider.scenes(job['draft'])
-        estimate = round(sum(s['duration'] for s in scenes) * video_provider.PRICE_PER_SECOND_USD, 2)
-        cap = float(os.environ.get('CLIP4U_MAX_VIDEO_COST_USD', '0'))
-    except (ValueError, KeyError) as exc:
-        raise HTTPException(422, str(exc)) from exc
-    if cap < estimate:
-        raise HTTPException(409, f'Generation budget must be at least ${estimate:.2f}; set CLIP4U_MAX_VIDEO_COST_USD after reviewing charges')
-    with connect() as c:
-        changed = c.execute("UPDATE jobs SET status='generating',updated_at=? WHERE id=? AND status='review'", (now(), job_id))
-        if changed.rowcount != 1:
-            raise HTTPException(409, 'Generation already started')
-        c.executemany("INSERT INTO generation_scenes(job_id,number,status,duration,prompt) VALUES(?,?,'pending',?,?)",
-                      [(job_id, s['number'], s['duration'], s['prompt']) for s in scenes])
-    log(job_id, 'Coordinator', f'Started one paid production run: {len(scenes)} scenes, estimated ${estimate:.2f} before retries')
-    return {'scenes': len(scenes), 'estimated_usd': estimate, 'status': 'generating'}
+    one(job_id)
+    raise HTTPException(410, 'Paid scene generation is disabled. Use the local educational cartoon revision loop.')
 
 
 @app.put('/api/jobs/{job_id}/draft', dependencies=[Depends(require_token)])

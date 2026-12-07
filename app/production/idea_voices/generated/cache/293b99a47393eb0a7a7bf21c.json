@@ -1,0 +1,115 @@
+{
+ "id": "n2",
+ "speaker": "narrator",
+ "text": "So he tries a strange kind of nap.",
+ "audio": "skits/clip4u-sleep-idea/voice/n2.wav",
+ "durationMs": 1860,
+ "words": [
+  {
+   "text": "So",
+   "startMs": 40,
+   "endMs": 238
+  },
+  {
+   "text": "he",
+   "startMs": 238,
+   "endMs": 436
+  },
+  {
+   "text": "tries",
+   "startMs": 436,
+   "endMs": 633
+  },
+  {
+   "text": "a",
+   "startMs": 633,
+   "endMs": 831
+  },
+  {
+   "text": "strange",
+   "startMs": 831,
+   "endMs": 1227
+  },
+  {
+   "text": "kind",
+   "startMs": 1227,
+   "endMs": 1424
+  },
+  {
+   "text": "of",
+   "startMs": 1424,
+   "endMs": 1622
+  },
+  {
+   "text": "nap.",
+   "startMs": 1622,
+   "endMs": 1820
+  }
+ ],
+ "mouthCues": [
+  {
+   "startMs": 0,
+   "endMs": 40,
+   "shape": "X"
+  },
+  {
+   "startMs": 40,
+   "endMs": 100,
+   "shape": "B"
+  },
+  {
+   "startMs": 100,
+   "endMs": 160,
+   "shape": "F"
+  },
+  {
+   "startMs": 160,
+   "endMs": 860,
+   "shape": "B"
+  },
+  {
+   "startMs": 860,
+   "endMs": 930,
+   "shape": "C"
+  },
+  {
+   "startMs": 930,
+   "endMs": 1140,
+   "shape": "B"
+  },
+  {
+   "startMs": 1140,
+   "endMs": 1280,
+   "shape": "C"
+  },
+  {
+   "startMs": 1280,
+   "endMs": 1420,
+   "shape": "B"
+  },
+  {
+   "startMs": 1420,
+   "endMs": 1490,
+   "shape": "G"
+  },
+  {
+   "startMs": 1490,
+   "endMs": 1630,
+   "shape": "C"
+  },
+  {
+   "startMs": 1630,
+   "endMs": 1780,
+   "shape": "A"
+  },
+  {
+   "startMs": 1780,
+   "endMs": 1860,
+   "shape": "X"
+  }
+ ],
+ "source": {
+  "words": "estimated",
+  "mouth": "rhubarb"
+ }
+}

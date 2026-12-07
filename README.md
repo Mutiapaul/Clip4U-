@@ -1,14 +1,14 @@
-# Clip4U — Original Talking Cartoon Pilot
+# Clip4U — Educational Cartoon Stories
 
-The active Clip4U concept is **The Girl Who Stole the Storm**. Keep its original twelve-scene storyline, order, character relationships and dialogue. The new production direction is a 2D cartoon with original, consistent character rigs, spoken voices, timed mouth shapes, expressive reactions, and animated storm effects.
+The active pilot is **The Idea Before Sleep**, an original 40-second illustrated retelling of the metal-ball sleep-onset anecdote. Its eight scenes move from a problem to an unusual method, a falling-ball wake-up, a written idea, and a researched takeaway. The reference supplies the educational story format and pacing; this project uses its own script, voice, character design and sound.
 
-Watch the [150-second action-led stick-cartoon review cut](https://clip4u-studio-production.up.railway.app/static/storm-stick-cartoon-review.mp4). It covers all twelve original story beats and planned dialogue, with full-body cartoon characters, scene-specific actions, timed mouths and synthesized original sound. This is an early animatic, not a polished finished animation. The scene script in the dashboard remains unchanged.
+Watch the [40-second educational cartoon review cut](https://clip4u-studio-production.up.railway.app/static/idea-before-sleep.mp4). It includes an original narrator, a speaking character, timed mouth cues, scene-specific actions and synthesized sound. It is an early draft, not a polished final post.
 
 The prior silent text-card preview is retired from the main dashboard. Legacy creator drafts and tools remain in source for existing jobs, but are not the current pilot. No paid video-generation key is configured. The live studio still requires its admin token for job management, and nothing is automatically published to social platforms.
 
 ## CPU revision loop
 
-The studio has a **Revise the pilot** action. It renders up to three original stick-cartoon passes with progressively more camera cuts, checks the unchanged twelve-scene story, ten original voiced lines and mouth cues, video/audio format, duration, and measured shot movement. A report and video are stored on the mounted data volume. A failed mechanical check triggers another pass. The loop stops after three tries rather than running forever. It does not call a paid video API.
+The studio has a **Revise the pilot** action. It renders up to three original stick-cartoon passes with progressively more camera cuts, checks the eight-scene story, eight original voiced lines and mouth cues, video/audio format, duration, and measured shot movement. A report and video are stored on the mounted data volume. A failed mechanical check triggers another pass. The loop stops after three tries rather than running forever. It does not call a paid video API.
 
 Motion is only a technical proxy. Passing these checks does **not** certify story clarity, animation polish, resemblance to a reference, or platform readiness. The resulting status is `creative_review` or `needs_revision`; neither publishes. Clip4U has no connected social publishing credentials yet. The user can review the cut in the dashboard, and posting integration can be enabled only after platform accounts are connected and the creative quality gate is solved.
 

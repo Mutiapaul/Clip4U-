@@ -1,0 +1,130 @@
+{
+ "id": "h1",
+ "speaker": "inventor",
+ "text": "Wait. I need to write that down.",
+ "audio": "skits/clip4u-sleep-idea/voice/h1.wav",
+ "durationMs": 2432,
+ "words": [
+  {
+   "text": "Wait.",
+   "startMs": 40,
+   "endMs": 550
+  },
+  {
+   "text": "I",
+   "startMs": 1050,
+   "endMs": 1211
+  },
+  {
+   "text": "need",
+   "startMs": 1252,
+   "endMs": 1413
+  },
+  {
+   "text": "to",
+   "startMs": 1453,
+   "endMs": 1614
+  },
+  {
+   "text": "write",
+   "startMs": 1655,
+   "endMs": 1977
+  },
+  {
+   "text": "that",
+   "startMs": 2017,
+   "endMs": 2178
+  },
+  {
+   "text": "down.",
+   "startMs": 2219,
+   "endMs": 2380
+  }
+ ],
+ "mouthCues": [
+  {
+   "startMs": 0,
+   "endMs": 40,
+   "shape": "X"
+  },
+  {
+   "startMs": 40,
+   "endMs": 210,
+   "shape": "F"
+  },
+  {
+   "startMs": 210,
+   "endMs": 280,
+   "shape": "C"
+  },
+  {
+   "startMs": 280,
+   "endMs": 560,
+   "shape": "B"
+  },
+  {
+   "startMs": 560,
+   "endMs": 1050,
+   "shape": "X"
+  },
+  {
+   "startMs": 1050,
+   "endMs": 1090,
+   "shape": "C"
+  },
+  {
+   "startMs": 1090,
+   "endMs": 1270,
+   "shape": "B"
+  },
+  {
+   "startMs": 1270,
+   "endMs": 1480,
+   "shape": "F"
+  },
+  {
+   "startMs": 1480,
+   "endMs": 1550,
+   "shape": "B"
+  },
+  {
+   "startMs": 1550,
+   "endMs": 1620,
+   "shape": "C"
+  },
+  {
+   "startMs": 1620,
+   "endMs": 1830,
+   "shape": "B"
+  },
+  {
+   "startMs": 1830,
+   "endMs": 1900,
+   "shape": "C"
+  },
+  {
+   "startMs": 1900,
+   "endMs": 1970,
+   "shape": "B"
+  },
+  {
+   "startMs": 1970,
+   "endMs": 2180,
+   "shape": "C"
+  },
+  {
+   "startMs": 2180,
+   "endMs": 2320,
+   "shape": "E"
+  },
+  {
+   "startMs": 2320,
+   "endMs": 2430,
+   "shape": "X"
+  }
+ ],
+ "source": {
+  "words": "estimated",
+  "mouth": "rhubarb"
+ }
+}

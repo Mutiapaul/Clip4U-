@@ -1,0 +1,170 @@
+{
+ "id": "n3",
+ "speaker": "narrator",
+ "text": "A metal ball rests in his hand, with a pan below.",
+ "audio": "skits/clip4u-sleep-idea/voice/n3.wav",
+ "durationMs": 2970,
+ "words": [
+  {
+   "text": "A",
+   "startMs": 40,
+   "endMs": 218
+  },
+  {
+   "text": "metal",
+   "startMs": 262,
+   "endMs": 618
+  },
+  {
+   "text": "ball",
+   "startMs": 663,
+   "endMs": 841
+  },
+  {
+   "text": "rests",
+   "startMs": 885,
+   "endMs": 1063
+  },
+  {
+   "text": "in",
+   "startMs": 1107,
+   "endMs": 1285
+  },
+  {
+   "text": "his",
+   "startMs": 1330,
+   "endMs": 1508
+  },
+  {
+   "text": "hand,",
+   "startMs": 1552,
+   "endMs": 1730
+  },
+  {
+   "text": "with",
+   "startMs": 2040,
+   "endMs": 2191
+  },
+  {
+   "text": "a",
+   "startMs": 2229,
+   "endMs": 2380
+  },
+  {
+   "text": "pan",
+   "startMs": 2418,
+   "endMs": 2570
+  },
+  {
+   "text": "below.",
+   "startMs": 2607,
+   "endMs": 2910
+  }
+ ],
+ "mouthCues": [
+  {
+   "startMs": 0,
+   "endMs": 10,
+   "shape": "X"
+  },
+  {
+   "startMs": 10,
+   "endMs": 70,
+   "shape": "B"
+  },
+  {
+   "startMs": 70,
+   "endMs": 160,
+   "shape": "A"
+  },
+  {
+   "startMs": 160,
+   "endMs": 370,
+   "shape": "C"
+  },
+  {
+   "startMs": 370,
+   "endMs": 450,
+   "shape": "A"
+  },
+  {
+   "startMs": 450,
+   "endMs": 770,
+   "shape": "E"
+  },
+  {
+   "startMs": 770,
+   "endMs": 840,
+   "shape": "B"
+  },
+  {
+   "startMs": 840,
+   "endMs": 910,
+   "shape": "C"
+  },
+  {
+   "startMs": 910,
+   "endMs": 1260,
+   "shape": "B"
+  },
+  {
+   "startMs": 1260,
+   "endMs": 1610,
+   "shape": "C"
+  },
+  {
+   "startMs": 1610,
+   "endMs": 2040,
+   "shape": "B"
+  },
+  {
+   "startMs": 2040,
+   "endMs": 2080,
+   "shape": "F"
+  },
+  {
+   "startMs": 2080,
+   "endMs": 2120,
+   "shape": "B"
+  },
+  {
+   "startMs": 2120,
+   "endMs": 2200,
+   "shape": "A"
+  },
+  {
+   "startMs": 2200,
+   "endMs": 2450,
+   "shape": "C"
+  },
+  {
+   "startMs": 2450,
+   "endMs": 2530,
+   "shape": "A"
+  },
+  {
+   "startMs": 2530,
+   "endMs": 2620,
+   "shape": "B"
+  },
+  {
+   "startMs": 2620,
+   "endMs": 2830,
+   "shape": "E"
+  },
+  {
+   "startMs": 2830,
+   "endMs": 2900,
+   "shape": "F"
+  },
+  {
+   "startMs": 2900,
+   "endMs": 2960,
+   "shape": "X"
+  }
+ ],
+ "source": {
+  "words": "estimated",
+  "mouth": "rhubarb"
+ }
+}

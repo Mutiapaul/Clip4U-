@@ -1,4 +1,4 @@
-"""Bounded CPU revision loop for the original Clip4U pilot.
+"""Bounded CPU revision loop for the educational Clip4U pilot.
 
 Mechanical checks only. A motion score cannot judge story clarity, aesthetics,
 rights, or whether a video is ready to publish. No platform API is called here.
@@ -11,10 +11,10 @@ from pathlib import Path
 
 import numpy as np
 
-from app.power_fantasy import pilot_package
-from app.production.soundbed import make as make_soundbed
+from app.educational_pilot import pilot_package
+from app.production.idea_sound import make as make_soundbed
 
-VOICE_IDS={'s2a','s2b','s3a','s4a','s5a','s5b','s8a','s10a','s11a','s12a'}
+VOICE_IDS={'n1','n2','n3','n4','n5','h1','n6','n7'}
 PACES=('measured','fast','rapid')
 
 
@@ -42,8 +42,8 @@ def motion_rate(path):
 
 def continuity():
     story=pilot_package()['script']
-    count=sum(f'\n{i} ·' in story for i in range(1,13))
-    root=Path(__file__).resolve().parent/'voices'
+    count=sum(f'\n{i} ·' in story for i in range(1,9))
+    root=Path(__file__).resolve().parent/'idea_voices'
     voice={p.stem for p in (root/'voice').glob('*.wav')}
     cues={json.loads(p.read_text())['id'] for p in (root/'generated/cache').glob('*.json')}
     return {'planned_scenes':count,'voices_complete':VOICE_IDS<=voice,
@@ -51,11 +51,11 @@ def continuity():
 
 
 def render(root,pace,output):
-    raw=root/(pace+'-raw.mp4'); pcm=root/'original-soundbed.pcm'
+    raw=root/(pace+'-raw.mp4'); pcm=root/'original-idea-sound.pcm'
     if not pcm.exists():make_soundbed(pcm)
     env=os.environ.copy();env['CLIP4U_PACE']=pace
-    subprocess.run([sys.executable,'-m','app.production.stick_episode',
-                    str(Path(__file__).resolve().parent/'voices'),str(raw)],
+    subprocess.run([sys.executable,'-m','app.production.idea_episode',
+                    str(Path(__file__).resolve().parent/'idea_voices'),str(raw)],
                    check=True,env=env,stdout=subprocess.DEVNULL)
     subprocess.run(['ffmpeg','-nostdin','-hide_banner','-loglevel','error','-y','-i',str(raw),
                     '-f','s16le','-ar','22050','-ac','1','-i',str(pcm),
@@ -78,9 +78,9 @@ def revise(output_dir, reference=None, max_passes=3):
         candidate=root/(f'pilot-{pace}.mp4')
         render(root,pace,candidate)
         metadata=probe(candidate);motion=motion_rate(candidate)
-        mechanical=(abs(metadata['duration']-150)<1 and metadata['width']==720 and
+        mechanical=(abs(metadata['duration']-40)<1 and metadata['width']==720 and
                     metadata['height']==1280 and metadata['audio'] and motion>=target and
-                    stable['planned_scenes']==12 and stable['voices_complete'] and stable['mouth_cues_complete'])
+                    stable['planned_scenes']==8 and stable['voices_complete'] and stable['mouth_cues_complete'])
         attempts.append({'pace':pace,'file':str(candidate),'motion_rate':motion,
                          'motion_target':round(target,3),'media':metadata,'mechanical_pass':mechanical,
                          'revision_note':'Increase motivated shot and character movement' if motion<target else 'Check story clarity, visual quality and rights'})

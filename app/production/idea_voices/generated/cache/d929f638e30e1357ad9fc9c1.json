@@ -1,0 +1,175 @@
+{
+ "id": "n5",
+ "speaker": "narrator",
+ "text": "Clang. The ball drops before he falls into deep sleep.",
+ "audio": "skits/clip4u-sleep-idea/voice/n5.wav",
+ "durationMs": 3394,
+ "words": [
+  {
+   "text": "Clang.",
+   "startMs": 40,
+   "endMs": 470
+  },
+  {
+   "text": "The",
+   "startMs": 960,
+   "endMs": 1124
+  },
+  {
+   "text": "ball",
+   "startMs": 1164,
+   "endMs": 1328
+  },
+  {
+   "text": "drops",
+   "startMs": 1369,
+   "endMs": 1533
+  },
+  {
+   "text": "before",
+   "startMs": 1573,
+   "endMs": 2064
+  },
+  {
+   "text": "he",
+   "startMs": 2105,
+   "endMs": 2269
+  },
+  {
+   "text": "falls",
+   "startMs": 2309,
+   "endMs": 2473
+  },
+  {
+   "text": "into",
+   "startMs": 2514,
+   "endMs": 2841
+  },
+  {
+   "text": "deep",
+   "startMs": 2882,
+   "endMs": 3046
+  },
+  {
+   "text": "sleep.",
+   "startMs": 3086,
+   "endMs": 3250
+  }
+ ],
+ "mouthCues": [
+  {
+   "startMs": 0,
+   "endMs": 130,
+   "shape": "H"
+  },
+  {
+   "startMs": 130,
+   "endMs": 480,
+   "shape": "C"
+  },
+  {
+   "startMs": 480,
+   "endMs": 900,
+   "shape": "X"
+  },
+  {
+   "startMs": 900,
+   "endMs": 960,
+   "shape": "B"
+  },
+  {
+   "startMs": 960,
+   "endMs": 1020,
+   "shape": "A"
+  },
+  {
+   "startMs": 1020,
+   "endMs": 1290,
+   "shape": "E"
+  },
+  {
+   "startMs": 1290,
+   "endMs": 1500,
+   "shape": "B"
+  },
+  {
+   "startMs": 1500,
+   "endMs": 1570,
+   "shape": "D"
+  },
+  {
+   "startMs": 1570,
+   "endMs": 1660,
+   "shape": "A"
+  },
+  {
+   "startMs": 1660,
+   "endMs": 1740,
+   "shape": "B"
+  },
+  {
+   "startMs": 1740,
+   "endMs": 1820,
+   "shape": "A"
+  },
+  {
+   "startMs": 1820,
+   "endMs": 1900,
+   "shape": "B"
+  },
+  {
+   "startMs": 1900,
+   "endMs": 1970,
+   "shape": "G"
+  },
+  {
+   "startMs": 1970,
+   "endMs": 2040,
+   "shape": "E"
+  },
+  {
+   "startMs": 2040,
+   "endMs": 2180,
+   "shape": "B"
+  },
+  {
+   "startMs": 2180,
+   "endMs": 2250,
+   "shape": "G"
+  },
+  {
+   "startMs": 2250,
+   "endMs": 2390,
+   "shape": "E"
+  },
+  {
+   "startMs": 2390,
+   "endMs": 2810,
+   "shape": "B"
+  },
+  {
+   "startMs": 2810,
+   "endMs": 2940,
+   "shape": "A"
+  },
+  {
+   "startMs": 2940,
+   "endMs": 3220,
+   "shape": "B"
+  },
+  {
+   "startMs": 3220,
+   "endMs": 3350,
+   "shape": "A"
+  },
+  {
+   "startMs": 3350,
+   "endMs": 3390,
+   "shape": "X"
+  }
+ ],
+ "source": {
+  "words": "estimated",
+  "mouth": "rhubarb"
+ }
+}
