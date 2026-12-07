@@ -25,11 +25,23 @@ def run(*cmd,env=None):
 
 def probe(path):
     data=json.loads(run('ffprobe','-v','error','-show_entries','format=duration','-show_entries',
-                        'stream=codec_name,width,height','-of','json',str(path)))
+                        'stream=codec_name,width,height,r_frame_rate','-of','json',str(path)))
     streams=data['streams']; video=next((s for s in streams if s['codec_name']=='h264'),{})
     audio=next((s for s in streams if s['codec_name']=='aac'),{})
     return {'duration':float(data['format']['duration']),'width':video.get('width'),
-            'height':video.get('height'),'audio':bool(audio)}
+            'height':video.get('height'),'fps':video.get('r_frame_rate'),'audio':bool(audio)}
+
+
+def cadence(path):
+    """Adjacent-frame movement, not a claim that the character acting is good."""
+    p=subprocess.run(['ffmpeg','-v','error','-i',str(path),'-t','30','-vf',
+                      'fps=30,scale=72:128,format=gray','-f','rawvideo','pipe:1'],
+                     capture_output=True,check=True)
+    f=np.frombuffer(p.stdout,np.uint8).reshape(-1,128,72).astype(np.float32)
+    delta=np.abs(f[1:]-f[:-1]).mean((1,2))
+    return {'mean_frame_change':round(float(delta.mean()),2),
+            'near_static_fraction':round(float(np.mean(delta<.5)),3),
+            'hard_cut_fraction':round(float(np.mean(delta>18)),3)}
 
 
 def motion_rate(path):
@@ -88,20 +100,26 @@ def revise(output_dir, reference=None, max_passes=3):
     for pace in PACES[:max(1,min(max_passes,3))]:
         candidate=root/(f'pilot-{pace}.mp4')
         render(root,pace,candidate)
-        metadata=probe(candidate);motion=motion_rate(candidate)
+        metadata=probe(candidate);motion=motion_rate(candidate);flow=cadence(candidate)
         mechanical=(abs(metadata['duration']-40)<1 and metadata['width']==720 and
-                    metadata['height']==1280 and metadata['audio'] and motion>=target and
+                    metadata['height']==1280 and metadata['fps']=='30/1' and metadata['audio'] and
+                    motion>=target and flow['mean_frame_change']>=2.5 and
+                    flow['near_static_fraction']<=.1 and
+                    flow['hard_cut_fraction']<=.05 and
                     stable['planned_scenes']==8 and stable['voices_complete'] and stable['mouth_cues_complete'])
         attempt_visual=visual_profile(candidate)
         attempts.append({'pace':pace,'file':str(candidate),'motion_rate':motion,
-                         'motion_target':round(target,3),'media':metadata,'mechanical_pass':mechanical,
+                         'motion_target':round(target,3),'media':metadata,'cadence':flow,
+                         'mechanical_pass':mechanical,
                          'visual_profile':attempt_visual,
-                         'revision_note':'Increase motivated shot and character movement' if motion<target else 'Check story clarity, visual quality and rights'})
+                         'revision_note':'Increase continuous character, prop and camera movement' if (motion<target or flow['mean_frame_change']<2.5 or flow['near_static_fraction']>.1) else 'Check story clarity, visual quality and rights'})
         if chosen and chosen!=candidate:chosen.unlink(missing_ok=True)
         chosen=candidate
         if mechanical:break
     report={'story':stable,'reference_motion_rate':reference_rate,
-            'reference_profile':reference_visual,'attempts':attempts,
+            'reference_profile':reference_visual,
+            'reference_cadence_examples':json.loads(PROFILE_PATH.read_text()).get('motion_baseline_30fps'),
+            'attempts':attempts,
             'chosen':str(chosen),'mechanical_pass':attempts[-1]['mechanical_pass'],
             'creative_review':'required: the reference has dimensional artwork and nuanced character acting that this 2D renderer cannot match automatically',
             'publish_ready':False,

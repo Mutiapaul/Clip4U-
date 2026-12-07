@@ -6,6 +6,16 @@
     "dark_fraction": 0.56,
     "motion_rate": 1.0
   },
+  "motion_baseline_30fps": {
+    "source": "Four additional user-supplied vertical cartoons; first 30 seconds of each, downscaled to 72x128 grayscale for adjacent-frame comparison",
+    "frame_rate": 30,
+    "aspect_ratio": "9:16",
+    "mean_frame_change_range": [3.75, 5.31],
+    "near_static_fraction_below_half_gray_level": [0.0, 0.0],
+    "hard_cut_fraction_range": [0.02, 0.03],
+    "previous_clip4u_revision": {"mean_frame_change": 1.12, "near_static_fraction": 0.87, "hard_cut_fraction": 0.03},
+    "note": "Reference measurements are comparative only. Continuous camera motion and redraws cannot replace full character animation."
+  },
   "editorial_observations": [
     "Warm dim workshop, overhead bulb and strong pool of light",
     "Alternating full-body, medium, face, hand and falling-object shots",

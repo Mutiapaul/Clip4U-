@@ -45,3 +45,7 @@ Munder Difflin inspired the named-agent roles and shared activity log. This proj
 
 The supplied educational cartoon was inspected at 2 fps for color, darkness, frame changes and shot pacing. `app/production/reference_profile.json` stores those measurements and editorial observations without bundling the source video. `idea_episode.py` now uses alternating wide and close shots, a warm spotlight, face detail, explanatory cutaways and progressive lower-third captions. The free CPU renderer remains stylized 2D; it does not reproduce the source's dimensional character animation. `quality_loop.py` performs at most three measurable render passes and always requires creative review. No social account is connected for automatic posting.
 
+Four later 30 fps examples established the adjacent-frame baseline. The earlier Clip4U cut had 87% nearly unchanged consecutive frames in a 30-second sample. The renderer now draws every frame at 30 fps with continuous subpixel camera paths, small character gestures and short scene dissolves. QA reports near-static and hard-cut fractions as regression guards; these numbers are not a substitute for judging the look, story or acting. Keep the 9:16 frame and leave social publishing blocked until the owner accepts the actual video.
+
+The review criteria and reference measurements live in [docs/QUALITY_STANDARD.md](docs/QUALITY_STANDARD.md). The goal is progressively better original animation; passing the current mechanical thresholds is only the entry point for visual review.
+
