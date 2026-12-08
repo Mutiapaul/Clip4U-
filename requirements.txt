@@ -4,3 +4,5 @@ python-multipart>=0.0.9,<1
 
 Pillow>=10,<13
 numpy>=2,<3
+
+edge-tts>=7,<8

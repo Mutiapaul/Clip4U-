@@ -49,3 +49,11 @@ Four later 30 fps examples established the adjacent-frame baseline. The earlier 
 
 The review criteria and reference measurements live in [docs/QUALITY_STANDARD.md](docs/QUALITY_STANDARD.md). The goal is progressively better original animation; passing the current mechanical thresholds is only the entry point for visual review.
 
+
+## Topic to narrated storyboard
+
+`POST /api/narrated` (admin-token authentication) accepts `topic` and optional `script` (exactly four paragraphs). It queues a real CPU-rendered, 720x1280, 30 fps H.264/AAC MP4. The existing worker logs narration/render progress and marks the result `video_review`; the dashboard offers preview/download. Restarted work requeues, and failures offer manual retry. No OpenAI/Fal call is made by this route.
+
+Built-in scripts: apple browning, honesty, helping others, and practice. Topic matching selects a reviewed script, not a new open-ended AI composition. Apple reuses the approved four illustrations and existing narration (~38.5 seconds). Fictional moral stories use reusable illustrated character/market assets and Edge TTS. Custom topics require a supplied four-paragraph narration and use the same host artwork. Duration follows the voice, so other stories are not exactly 38 seconds. This is an illustrated narrated storyboard, not full animation or newly generated artwork per topic.
+
+Edge TTS requires network access and can fail or change availability. Failures stop the job with a clear message; there is no silent substitution or paid fallback. Railway compute/storage still follows the user's plan. Publishing is separate and remains blocked until platform connections and review. Outputs are held under CLIP4U_DATA_DIR; use persistent storage to retain jobs/videos across redeployments.

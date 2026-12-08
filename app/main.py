@@ -17,6 +17,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from app.educational_pilot import TITLE as PILOT_TITLE, pilot_package
 from app import video_provider, community_content
+from app.production import narrated
 from app.production.quality_loop import revise as revise_pilot
 
 BASE = Path(__file__).resolve().parent.parent
@@ -285,9 +286,13 @@ def process_due():
             return
     job = dict(row)
     try:
-        draft = build_draft(job)
+        if job['source'] == 'narrated':
+            spec = narrated.plan(job['topic'], job['angle'])
+            draft = narrated.render(spec, DATA / 'narrated' / job['id'], DATA / 'media' / (job['id']+'-movie.mp4'), lambda message: log(job['id'], 'Narrated Studio', message))
+        else:
+            draft = build_draft(job)
         with connect() as c:
-            c.execute("UPDATE jobs SET draft=?,status='review',updated_at=? WHERE id=?", (json.dumps(draft), now(), job['id']))
+            c.execute("UPDATE jobs SET draft=?,status=?,updated_at=? WHERE id=?", (json.dumps(draft), 'video_review' if job['source']=='narrated' else 'review', now(), job['id']))
     except Exception as exc:
         with connect() as c:
             c.execute("UPDATE jobs SET status='failed',error=?,updated_at=? WHERE id=?", (str(exc)[:500], now(), job['id']))
@@ -750,3 +755,24 @@ def video(job_id: str):
     if not path.is_file():
         raise HTTPException(404, 'Render a clip first')
     return FileResponse(path, media_type='video/mp4', filename='Clip4U-' + job_id[:8] + '.mp4')
+
+
+class NarratedRequest(BaseModel):
+    topic: str = Field(min_length=3, max_length=240)
+    script: str = Field(default='', max_length=2604)
+
+@app.get('/api/narrated/topics')
+def narrated_topics():
+    return [{'topic':v['aliases'][0], 'title':v['title']} for v in narrated.TOPICS.values()]
+
+@app.post('/api/narrated', dependencies=[Depends(require_token)])
+def create_narrated(payload: NarratedRequest):
+    try:
+        narrated.plan(payload.topic, payload.script)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc))
+    with connect() as c:
+        active=c.execute("SELECT id FROM jobs WHERE source='narrated' AND status IN ('queued','working') LIMIT 1").fetchone()
+    if active:
+        raise HTTPException(409, 'A narrated video is already queued or rendering. Check the queue first.')
+    return create_job(payload.topic, angle=payload.script, source='narrated', kind='movie', reference_notes='Narrated storyboard; no reference upload required')
